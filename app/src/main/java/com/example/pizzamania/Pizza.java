@@ -1,19 +1,22 @@
 package com.example.pizzamania;
 
-import android.graphics.Bitmap;
+import java.io.Serializable; // just import Serializable
 
-public class Pizza {
-    public int id;
-    public String name;
-    public double price;
-    public String description;  // Must match the adapter
-    public Bitmap image;
+public class Pizza implements Serializable { // add "implements Serializable"
+    private final String name;
+    private final String description;
+    private final double price;
+    private final int imageResId;
 
-    public Pizza(int id, String name, double price, String description, Bitmap image) {
-        this.id = id;
+    public Pizza(String name, String description, double price, int imageResId) {
         this.name = name;
-        this.price = price;
         this.description = description;
-        this.image = image;
+        this.price = price;
+        this.imageResId = imageResId;
     }
+
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public double getPrice() { return price; }
+    public int getImageResId() { return imageResId; }
 }

@@ -1,0 +1,77 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <LinearLayout
+        android:orientation="vertical" android:padding="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/pizzaImage"
+            android:layout_width="match_parent" android:layout_height="200dp"
+            android:scaleType="centerCrop" />
+
+        <TextView
+            android:id="@+id/pizzaName" android:textStyle="bold" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"/>
+
+        <TextView
+            android:id="@+id/pizzaDesc"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"/>
+
+        <TextView
+            android:id="@+id/basePrice"
+            android:text="Base: 0.00"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Size -->
+        <TextView android:text="Choose Size" android:textStyle="bold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <RadioGroup
+            android:id="@+id/sizeGroup" android:orientation="horizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <RadioButton android:id="@+id/sizeSmall" android:text="Small"/>
+            <RadioButton android:id="@+id/sizeMedium" android:text="Medium"/>
+            <RadioButton android:id="@+id/sizeLarge" android:text="Large"/>
+        </RadioGroup>
+
+        <!-- Crust -->
+        <TextView android:text="Choose Crust" android:textStyle="bold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <RadioGroup
+            android:id="@+id/crustGroup" android:orientation="horizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <RadioButton android:id="@+id/crustThin" android:text="Thin"/>
+            <RadioButton android:id="@+id/crustThick" android:text="Thick"/>
+            <RadioButton android:id="@+id/crustCheese" android:text="Cheese Burst"/>
+        </RadioGroup>
+
+        <!-- Toppings -->
+        <TextView android:text="Extra Toppings (+0.75 each)" android:textStyle="bold"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <LinearLayout
+            android:id="@+id/toppingsContainer"
+            android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Quantity -->
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="start|center_vertical" android:layout_marginBottom="12dp">
+            <TextView android:text="Quantity" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginEnd="12dp"/>
+            <NumberPicker
+                android:id="@+id/qtyPicker"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/addToCartBtn"
+            android:text="Add to Cart"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </LinearLayout>
+</ScrollView>
