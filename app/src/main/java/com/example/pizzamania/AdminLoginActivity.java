@@ -1,5 +1,6 @@
 package com.example.pizzamania;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -47,12 +48,14 @@ public class AdminLoginActivity extends AppCompatActivity {
             if (user.equals(ADMIN1_USER) && pass.equals(ADMIN1_PASS)) {
                 if (location.equals("Colombo")) {
                     Toast.makeText(this, "Welcome Admin 1 (Colombo)", Toast.LENGTH_SHORT).show();
+                    navigateToMain();
                 } else {
                     Toast.makeText(this, "Access Denied: Admin1 can only log in from Colombo!", Toast.LENGTH_LONG).show();
                 }
             } else if (user.equals(ADMIN2_USER) && pass.equals(ADMIN2_PASS)) {
                 if (location.equals("Galle")) {
                     Toast.makeText(this, "Welcome Admin 2 (Galle)", Toast.LENGTH_SHORT).show();
+                    navigateToMain();
                 } else {
                     Toast.makeText(this, "Access Denied: Admin2 can only log in from Galle!", Toast.LENGTH_LONG).show();
                 }
@@ -60,5 +63,11 @@ public class AdminLoginActivity extends AppCompatActivity {
                 Toast.makeText(this, "Invalid Username/Password!", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void navigateToMain() {
+        Intent intent = new Intent(AdminLoginActivity.this, MainActivity.class);
+        startActivity(intent);
+        finish(); // close login screen so user can't go back
     }
 }

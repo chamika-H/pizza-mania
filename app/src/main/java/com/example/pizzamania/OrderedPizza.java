@@ -1,20 +1,22 @@
 package com.example.pizzamania;
 
+import android.graphics.Bitmap;
+
 public class OrderedPizza {
     private final Pizza pizza;
-    private final int quantity;
+    private int quantity;            // make mutable for cart updates
     private final double price;
     private final String name;
     private final String description;
-    private final int imageResId;
+    private final Bitmap image;      // Bitmap instead of drawable ID
 
     public OrderedPizza(Pizza pizza) {
         this.pizza = pizza;
-        this.quantity = 1; // Default quantity
+        this.quantity = 1;           // default quantity
         this.price = pizza.getPrice();
         this.name = pizza.getName();
         this.description = pizza.getDescription();
-        this.imageResId = pizza.getImageResId();
+        this.image = pizza.getImage(); // get Bitmap from Pizza
     }
 
     public Pizza getPizza() {
@@ -25,8 +27,16 @@ public class OrderedPizza {
         return quantity;
     }
 
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;    // allow quantity updates in cart
+    }
+
     public double getPrice() {
         return price;
+    }
+
+    public double getLineTotal() {
+        return price * quantity;
     }
 
     public String getName() {
@@ -37,27 +47,24 @@ public class OrderedPizza {
         return description;
     }
 
-    public int getImageResId() {
-        return imageResId;
+    public Bitmap getImage() {
+        return image;
     }
 
+    // Default example values for cart item
     public String getSize() {
-        return "Medium"; // Example default value
+        return "Medium";
     }
 
     public String getCrust() {
-        return "Thin"; // Example default value
+        return "Thin";
     }
 
-    public String getToppings() {
-        return "Cheese, Tomato"; // Example default value
+    public java.util.List<String> getToppings() {
+        return java.util.Collections.singletonList("Cheese"); // example
     }
 
     public double getBasePrice() {
-        return price; // Assuming `price` is already defined
-    }
-
-    public int getImageRes() {
-        return imageResId; // Assuming `imageResId` is already defined
+        return price;
     }
 }

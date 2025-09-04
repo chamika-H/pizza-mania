@@ -1,6 +1,9 @@
 package com.example.pizzamania;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -26,6 +29,7 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
     private NavigationView navigationView;
     private PizzaAdapter adapter;
     private TextView cartBadge;
+    private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,20 +44,18 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
         EditText search = findViewById(R.id.searchBar);
         cartBadge = findViewById(R.id.cartBadge);
 
+        dbHelper = new DatabaseHelper(this);
+
         // Open drawer when hamburger clicked
         menuButton.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
-        // Handle navigation item clicks
+        // Navigation items
         navigationView.setNavigationItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_profile) {
-                startActivity(new Intent(this, ProfileActivity.class));
-            } else if (id == R.id.nav_history) {
-                startActivity(new Intent(this, HistoryActivity.class));
-            } else if (id == R.id.nav_settings) {
-                startActivity(new Intent(this, SettingsActivity.class));
-            } else if (id == R.id.nav_logout) {
-                // Handle logout (example: go back to login)
+            if (id == R.id.nav_profile) startActivity(new Intent(this, ProfileActivity.class));
+            else if (id == R.id.nav_history) startActivity(new Intent(this, HistoryActivity.class));
+            else if (id == R.id.nav_settings) startActivity(new Intent(this, SettingsActivity.class));
+            else if (id == R.id.nav_logout) {
                 Intent intent = new Intent(this, LoginActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
@@ -63,23 +65,24 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
             return true;
         });
 
-        // Cart button -> open cart
+        // Cart button
         cartButton.setOnClickListener(v -> startActivity(new Intent(MenuActivity.this, CartActivity.class)));
 
-        // Pizza Data
-        List<Pizza> data = new ArrayList<>();
-        data.add(new Pizza("Margherita", "Classic cheese & tomato", 2500.00, R.drawable.pizza_margherita));
-        data.add(new Pizza("Pepperoni", "Loaded with pepperoni", 2250.00, R.drawable.pizza_pepperoni));
-        data.add(new Pizza("BBQ Chicken", "Smoky BBQ sauce & chicken", 3500.00, R.drawable.pizza_bbq));
-        data.add(new Pizza("Veggie", "Fresh veggies everywhere", 2000.00, R.drawable.pizza_veggie));
-        data.add(new Pizza("Hawaiian", "Ham & pineapple", 3300.00, R.drawable.pizza_hawaiian));
-        data.add(new Pizza("Chicken Supreme", "Chicken, peppers, onions", 4000.00, R.drawable.pizza_chicken));
+        // Load pizzas from DB
+        List<Pizza> data = loadPizzasFromDB();
 
-        adapter = new PizzaAdapter(this, data, this);
+        // If DB empty, insert default pizzas
+        if (data.isEmpty()) {
+            insertDefaultPizzas();
+            data = loadPizzasFromDB();
+        }
+
+        // Set up adapter
+        adapter = new PizzaAdapter(this, new ArrayList<>(data), dbHelper);
         rv.setLayoutManager(new GridLayoutManager(this, 2));
         rv.setAdapter(adapter);
 
-        // Buy button click -> go to PizzaDetailsActivity
+        // Buy button click
         adapter.setOnBuyClickListener(position -> {
             Pizza selectedPizza = adapter.getItem(position);
             Intent intent = new Intent(MenuActivity.this, PizzaDetailsActivity.class);
@@ -87,7 +90,7 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
             startActivity(intent);
         });
 
-        // Search filtering
+        // Search filter
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
@@ -97,6 +100,63 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
         });
 
         updateCartBadge();
+    }
+
+    private List<Pizza> loadPizzasFromDB() {
+        List<Pizza> pizzas = new ArrayList<>();
+        Cursor cursor = dbHelper.getAllPizzas();
+        if (cursor != null && cursor.moveToFirst()) {
+            do {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NAME));
+                String desc = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_DESC));
+                double price = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_PRICE));
+                byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_IMAGE));
+
+                Bitmap bitmap;
+                if (imageBytes != null && imageBytes.length > 0) {
+                    bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
+                } else {
+                    // Assign default drawable per pizza
+                    switch (name) {
+                        case "Margherita":
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_margherita);
+                            break;
+                        case "Pepperoni":
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_pepperoni);
+                            break;
+                        case "BBQ Chicken":
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_bbq);
+                            break;
+                        case "Veggie":
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_veggie);
+                            break;
+                        case "Hawaiian":
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_hawaiian);
+                            break;
+                        case "Chicken Supreme":
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_chicken);
+                            break;
+                        default:
+                            bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.pizza_placeholder);
+                    }
+                }
+
+                pizzas.add(new Pizza(id, name, price, desc, bitmap));
+
+            } while (cursor.moveToNext());
+            cursor.close();
+        }
+        return pizzas;
+    }
+
+    private void insertDefaultPizzas() {
+        dbHelper.addPizza("Margherita", 2500.00, "Classic cheese & tomato", null);
+        dbHelper.addPizza("Pepperoni", 2250.00, "Loaded with pepperoni", null);
+        dbHelper.addPizza("BBQ Chicken", 3500.00, "Smoky BBQ sauce & chicken", null);
+        dbHelper.addPizza("Veggie", 2000.00, "Fresh veggies everywhere", null);
+        dbHelper.addPizza("Hawaiian", 3300.00, "Ham & pineapple", null);
+        dbHelper.addPizza("Chicken Supreme", 4000.00, "Chicken, peppers, onions", null);
     }
 
     @Override

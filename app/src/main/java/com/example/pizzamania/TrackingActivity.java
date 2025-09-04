@@ -1,10 +1,16 @@
 package com.example.pizzamania;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.widget.*;
-import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.maps.*;
 import com.google.android.gms.maps.model.*;
@@ -19,6 +25,8 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
     public static final String STATUS_DISPATCHED = "DISPATCHED";
     public static final String STATUS_DELIVERED = "DELIVERED";
 
+    private static final int LOCATION_PERMISSION_REQUEST = 1001;
+
     private long orderId;
     private DatabaseHelper db;
 
@@ -32,8 +40,10 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
     private double total;
     private String time;
 
+    private GoogleMap map;
+
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tracking);
 
@@ -52,10 +62,12 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
         stepDelivered = findViewById(R.id.stepDelivered);
         btnNextStep = findViewById(R.id.btnNextStep);
 
-        // Map
+        // Map setup
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.map);
-        if (mapFragment != null) mapFragment.getMapAsync(this);
+        if (mapFragment != null) {
+            mapFragment.getMapAsync(this);
+        }
 
         loadOrder();
         loadItems();
@@ -72,6 +84,7 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
                 status = next;
                 renderStepper();
                 Toast.makeText(this, "Updated to " + status, Toast.LENGTH_SHORT).show();
+                updateMapMarker();
             } else {
                 Toast.makeText(this, "Failed to update status", Toast.LENGTH_SHORT).show();
             }
@@ -103,16 +116,20 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
             String desc = items.getString(items.getColumnIndexOrThrow(DatabaseHelper.ITEM_DESC));
             int qty = items.getInt(items.getColumnIndexOrThrow(DatabaseHelper.ITEM_QTY));
             double price = items.getDouble(items.getColumnIndexOrThrow(DatabaseHelper.ITEM_PRICE));
-            int imageRes = items.getInt(items.getColumnIndexOrThrow(DatabaseHelper.ITEM_IMAGE));
+            byte[] imgBytes = items.getBlob(items.getColumnIndexOrThrow(DatabaseHelper.ITEM_IMAGE));
 
-            // Inflate simple row programmatically
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setPadding(0, 16, 0, 16);
 
             ImageView iv = new ImageView(this);
-            iv.setImageResource(imageRes);
-            int dp64 = (int) (64 * getResources().getDisplayMetrics().density / 3); // ~64dp
+            if (imgBytes != null) {
+                Bitmap bmp = BitmapFactory.decodeByteArray(imgBytes, 0, imgBytes.length);
+                iv.setImageBitmap(bmp);
+            } else {
+                iv.setImageResource(R.drawable.pizza_placeholder);
+            }
+            int dp64 = (int) (64 * getResources().getDisplayMetrics().density);
             LinearLayout.LayoutParams imgLp = new LinearLayout.LayoutParams(dp64, dp64);
             iv.setLayoutParams(imgLp);
 
@@ -140,7 +157,6 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
     }
 
     private void renderStepper() {
-        // Basic highlight: filled if reached, normal if not.
         setStepState(stepPlaced, isReached(STATUS_PLACED));
         setStepState(stepBaking, isReached(STATUS_BAKING));
         setStepState(stepDispatched, isReached(STATUS_DISPATCHED));
@@ -178,18 +194,46 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
         );
     }
 
-    // --- Map ---
+    // Map callback
     @Override
-    public void onMapReady(GoogleMap googleMap) {
+    public void onMapReady(@NonNull GoogleMap googleMap) {
+        map = googleMap;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                        != PackageManager.PERMISSION_GRANTED) {
+
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                    LOCATION_PERMISSION_REQUEST);
+        } else {
+            updateMapMarker();
+        }
+    }
+
+    private void updateMapMarker() {
+        if (map == null || branch == null) return;
         LatLng pos = branchLatLng(branch);
-        googleMap.addMarker(new MarkerOptions().position(pos).title(branch + " Branch"));
-        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(pos, 13f));
+        map.clear();
+        map.addMarker(new MarkerOptions().position(pos).title(branch + " Branch"));
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(pos, 13f));
     }
 
     private LatLng branchLatLng(String b) {
         if ("Colombo".equalsIgnoreCase(b)) return new LatLng(6.9271, 79.8612);
-        if ("Galle".equalsIgnoreCase(b))   return new LatLng(6.0535, 80.2210);
-        // fallback: Sri Lanka center-ish
-        return new LatLng(7.8731, 80.7718);
+        if ("Galle".equalsIgnoreCase(b)) return new LatLng(6.0535, 80.2210);
+        return new LatLng(7.8731, 80.7718); // fallback center of Sri Lanka
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                updateMapMarker();
+            } else {
+                Toast.makeText(this, "Location permission denied, map may not work correctly", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 }

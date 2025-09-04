@@ -1,6 +1,7 @@
 package com.example.pizzamania;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.*;
@@ -34,7 +35,10 @@ public class PizzaDetailsActivity extends AppCompatActivity {
         qtyPicker = findViewById(R.id.qtyPicker);
         Button addBtn = findViewById(R.id.addToCartBtn);
 
-        pizzaImage.setImageResource(pizza.getImageResId());
+        // Set Bitmap image
+        Bitmap bmp = pizza.getImage(); // use Bitmap
+        if (bmp != null) pizzaImage.setImageBitmap(bmp);
+
         pizzaName.setText(pizza.getName());
         pizzaDesc.setText(pizza.getDescription());
         basePrice.setText(String.format("Base: %.2f", pizza.getPrice()));
@@ -67,7 +71,6 @@ public class PizzaDetailsActivity extends AppCompatActivity {
                 if (child instanceof CheckBox) {
                     CheckBox cb = (CheckBox) child;
                     if (cb.isChecked()) {
-                        // remove price note
                         String label = cb.getText().toString().replace(" (+100)", "");
                         chosen.add(label);
                     }
@@ -77,7 +80,7 @@ public class PizzaDetailsActivity extends AppCompatActivity {
             CartItem item = new CartItem(pizza, size, crust, chosen, qtyPicker.getValue());
             Cart.addItem(item);
 
-            // Go straight to Cart, where user can continue shopping or proceed
+            // Go to Cart
             Intent it = new Intent(PizzaDetailsActivity.this, CartActivity.class);
             startActivity(it);
             finish();

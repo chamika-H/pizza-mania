@@ -1,0 +1,76 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal">
+
+        <!-- Pizza Name -->
+        <EditText
+            android:id="@+id/etName"
+            android:hint="Pizza Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:background="@drawable/rounded_background"
+            android:layout_marginTop="10dp"/>
+
+        <!-- Pizza Price -->
+        <EditText
+            android:id="@+id/etPrice"
+            android:hint="Price in LKR"
+            android:inputType="numberDecimal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:background="@drawable/rounded_background"
+            android:layout_marginTop="12dp"/>
+
+        <!-- Pizza Description -->
+        <EditText
+            android:id="@+id/etDesc"
+            android:hint="Description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:background="@drawable/rounded_background"
+            android:layout_marginTop="12dp"/>
+
+        <!-- Pizza Image -->
+        <ImageView
+            android:id="@+id/ivPizza"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="16dp"
+            android:scaleType="centerCrop"
+            android:background="@drawable/rounded_background"
+            android:elevation="4dp"/>
+
+        <!-- Select Image Button -->
+        <Button
+            android:id="@+id/btnSelectImage"
+            android:text="Select Image"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="#03A9F4"
+            android:textColor="#FFFFFF"
+            android:elevation="4dp"/>
+
+        <!-- Add Pizza Button -->
+        <Button
+            android:id="@+id/btnAddPizza"
+            android:text="Add Pizza"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#4CAF50"
+            android:textColor="#FFFFFF"
+            android:elevation="4dp"/>
+
+    </LinearLayout>
+</ScrollView>

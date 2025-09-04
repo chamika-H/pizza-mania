@@ -1,0 +1,89 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/background"
+    android:padding="24dp"
+    android:clipToPadding="false">
+
+    <!-- App Title -->
+    <TextView
+        android:id="@+id/tvAppName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🍕 Pizza Mania 🍕"
+        android:textSize="42sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:shadowColor="#99000000"
+        android:shadowDx="3"
+        android:shadowDy="3"
+        android:shadowRadius="6"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="60dp"
+        android:fontFamily="sans-serif-black"
+        android:elevation="8dp" />
+
+    <!-- Welcome Subtitle -->
+    <TextSwitcher
+        android:id="@+id/textSwitcher"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/tvAppName"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="30dp"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out" />
+
+    <!-- Buttons container -->
+    <LinearLayout
+        android:id="@+id/buttonContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/textSwitcher"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="40dp"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <!-- User Login Button -->
+        <Button
+            android:id="@+id/btnGoLogin"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:text="🍕 User Login"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/btn_gradient"
+            android:padding="14dp"
+            android:layout_marginBottom="20dp"
+            android:elevation="8dp"
+            android:fontFamily="sans-serif-medium" />
+
+        <!-- Admin Login Button (HIDDEN initially) -->
+        <Button
+            android:id="@+id/btnAdminLogin"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:text="🔒 Admin Login"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/btn_gradient"
+            android:padding="14dp"
+            android:elevation="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Logo at the bottom (long press = reveal admin login) -->
+    <ImageView
+        android:id="@+id/logoImage"
+        android:layout_width="170dp"
+        android:layout_height="170dp"
+        android:src="@drawable/logoone"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="30dp"
+        android:contentDescription="Pizza Mania Logo"
+        android:elevation="10dp" />
+
+</RelativeLayout>

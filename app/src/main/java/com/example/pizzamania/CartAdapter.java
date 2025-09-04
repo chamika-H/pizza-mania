@@ -1,6 +1,7 @@
 package com.example.pizzamania;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,7 +24,8 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         this.listener = listener;
     }
 
-    @NonNull @Override
+    @NonNull
+    @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(ctx).inflate(R.layout.row_cart_item, parent, false);
         return new VH(v);
@@ -32,7 +34,9 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
         CartItem it = items.get(pos);
+
         h.name.setText(it.getPizza().getName());
+
         StringBuilder opts = new StringBuilder();
         opts.append("Size: ").append(it.getSize()).append(" | ");
         opts.append("Crust: ").append(it.getCrust());
@@ -43,13 +47,21 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
 
         h.qty.setText(String.valueOf(it.getQuantity()));
         h.price.setText(String.format("%.2f", it.getLineTotal()));
-        h.image.setImageResource(it.getPizza().getImageResId());
+
+        // ✅ Show Bitmap image
+        Bitmap bitmap = it.getPizza().getImage();
+        if (bitmap != null) {
+            h.image.setImageBitmap(bitmap);
+        } else {
+            h.image.setImageResource(R.drawable.pizza_placeholder); // fallback
+        }
 
         h.btnPlus.setOnClickListener(v -> {
             it.setQuantity(it.getQuantity() + 1);
             notifyItemChanged(h.getAdapterPosition());
             if (listener != null) listener.onCartChanged();
         });
+
         h.btnMinus.setOnClickListener(v -> {
             if (it.getQuantity() > 1) {
                 it.setQuantity(it.getQuantity() - 1);
@@ -61,6 +73,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
             }
             if (listener != null) listener.onCartChanged();
         });
+
         h.btnRemove.setOnClickListener(v -> {
             int index = h.getAdapterPosition();
             Cart.removeAt(index);
@@ -70,7 +83,9 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
     }
 
     @Override
-    public int getItemCount() { return items.size(); }
+    public int getItemCount() {
+        return items.size();
+    }
 
     static class VH extends RecyclerView.ViewHolder {
         ImageView image;

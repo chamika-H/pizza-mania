@@ -14,38 +14,57 @@ public class CartItem implements Serializable {
 
     public CartItem(Pizza pizza, String size, String crust, List<String> toppings, int quantity) {
         this.pizza = pizza;
-        this.size = size;
-        this.crust = crust;
-        this.toppings = new ArrayList<>(toppings);
-        this.quantity = quantity;
+        this.size = size != null ? size : "Medium";
+        this.crust = crust != null ? crust : "Thin";
+        this.toppings = toppings != null ? new ArrayList<>(toppings) : new ArrayList<>();
+        this.quantity = Math.max(1, quantity);
     }
 
-    public Pizza getPizza() { return pizza; }
-    public String getSize() { return size; }
-    public String getCrust() { return crust; }
-    public List<String> getToppings() { return toppings; }
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int q) { this.quantity = Math.max(1, q); }
+    public Pizza getPizza() {
+        return pizza;
+    }
 
+    public String getSize() {
+        return size;
+    }
+
+    public String getCrust() {
+        return crust;
+    }
+
+    public List<String> getToppings() {
+        return new ArrayList<>(toppings);
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = Math.max(1, quantity);
+    }
+
+    // Calculate unit price considering size, crust, and toppings
     public double getUnitPrice() {
-        double base = pizza.getPrice(); // make sure Pizza has getPrice()
+        double base = pizza.getPrice(); // ensure Pizza has getPrice()
         double sizeAdj = 0;
-        if ("Medium".equals(size)) sizeAdj = 200;
-        else if ("Large".equals(size)) sizeAdj = 400;
+        if ("Medium".equalsIgnoreCase(size)) sizeAdj = 200;
+        else if ("Large".equalsIgnoreCase(size)) sizeAdj = 400;
 
         double crustAdj = 0;
-        if ("Thick".equals(crust)) crustAdj = 100;
-        else if ("Cheese Burst".equals(crust)) crustAdj = 200;
+        if ("Thick".equalsIgnoreCase(crust)) crustAdj = 100;
+        else if ("Cheese Burst".equalsIgnoreCase(crust)) crustAdj = 200;
 
-        double toppingAdj = toppings.size() * 100; // each extra topping cost
+        double toppingAdj = toppings.size() * 100; // each extra topping
         return base + sizeAdj + crustAdj + toppingAdj;
     }
 
+    // Total price for this cart item
     public double getLineTotal() {
         return getUnitPrice() * quantity;
     }
 
-    // For merging identical items in cart
+    // Equals & hashCode for merging identical items in cart
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -54,11 +73,11 @@ public class CartItem implements Serializable {
         return Objects.equals(pizza.getName(), other.pizza.getName()) &&
                 Objects.equals(size, other.size) &&
                 Objects.equals(crust, other.crust) &&
-                Objects.equals(new ArrayList<>(toppings), new ArrayList<>(other.toppings));
+                Objects.equals(toppings, other.toppings);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(pizza.getName(), size, crust, new ArrayList<>(toppings));
+        return Objects.hash(pizza.getName(), size, crust, toppings);
     }
 }

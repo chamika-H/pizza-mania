@@ -2,13 +2,14 @@ package com.example.pizzamania;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.*;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import java.io.ByteArrayOutputStream;
 
 public class CartActivity extends AppCompatActivity implements CartAdapter.CartChangedListener {
 
@@ -28,10 +29,7 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
         tvDelivery = findViewById(R.id.tvDelivery);
         tvTotal = findViewById(R.id.tvTotal);
         tvEmpty = findViewById(R.id.tvEmpty);
-
         branchSpinner = findViewById(R.id.branchSpinner);
-        Button btnContinue = findViewById(R.id.btnContinueShopping);
-        Button btnProceed = findViewById(R.id.btnProceed);
 
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new CartAdapter(this, Cart.getItems(), this);
@@ -54,8 +52,7 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
         branchSpinner.setSelection(initialPos);
 
         branchSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String branch = (String) parent.getItemAtPosition(position);
                 Cart.setBranch(branch);
 
@@ -72,27 +69,21 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
     }
 
     private void setupButtons() {
-        // Continue shopping
         findViewById(R.id.btnContinueShopping).setOnClickListener(v -> {
-            Intent it = new Intent(CartActivity.this, MenuActivity.class);
-            it.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(it);
+            startActivity(new Intent(CartActivity.this, MenuActivity.class));
             finish();
         });
 
-        // Proceed to checkout
         findViewById(R.id.btnProceed).setOnClickListener(v -> {
             if (Cart.getItems().isEmpty()) {
                 Toast.makeText(this, "Cart is empty", Toast.LENGTH_SHORT).show();
                 return;
             }
-
             if (Cart.getBranch() == null || Cart.getBranch().isEmpty()) {
                 Toast.makeText(this, "Please select a branch", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            // Get logged-in user ID
             SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
             long userId = prefs.getLong("user_id", -1);
             if (userId == -1) {
@@ -100,17 +91,7 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 return;
             }
 
-            // Payment summary
-            String summary = "Branch: " + Cart.getBranch() +
-                    "\nSubtotal: " + String.format("%.2f", Cart.getSubtotal()) +
-                    "\nTax: " + String.format("%.2f", Cart.getTax()) +
-                    "\nDelivery: " + String.format("%.2f", Cart.getDeliveryFee()) +
-                    "\n\nTOTAL: " + String.format("%.2f", Cart.getTotal());
-
-            Intent it = new Intent(CartActivity.this, PaymentActivity.class);
-            it.putExtra("total_amount", Cart.getTotal());
-            startActivity(it);
-
+            saveOrder(userId);
         });
     }
 
@@ -118,10 +99,8 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
         DatabaseHelper db = new DatabaseHelper(this);
         String time = java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
 
-        // Save order with user ID
         long orderId = db.insertOrder(userId, Cart.getBranch(), Cart.getTotal(), time);
 
-        // Save each cart item
         for (CartItem item : Cart.getItems()) {
             StringBuilder desc = new StringBuilder()
                     .append("Size: ").append(item.getSize())
@@ -129,23 +108,34 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
             if (!item.getToppings().isEmpty()) {
                 desc.append(" | Toppings: ").append(String.join(", ", item.getToppings()));
             }
+
+            // Convert Bitmap to byte[]
+            byte[] imageBlob = bitmapToBytes(item.getPizza().getImage());
+
             db.insertOrderItem(
                     orderId,
                     item.getPizza().getName(),
                     desc.toString(),
                     item.getQuantity(),
                     item.getLineTotal(),
-                    item.getPizza().getImageResId()
+                    imageBlob // ✅ pass byte[] now
             );
         }
 
         Cart.clear();
 
-        // Go to Tracking page
         Intent it = new Intent(CartActivity.this, TrackingActivity.class);
         it.putExtra("order_id", orderId);
         startActivity(it);
         finish();
+    }
+
+
+    private byte[] bitmapToBytes(Bitmap bitmap) {
+        if (bitmap == null) return null;
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+        return stream.toByteArray();
     }
 
     private void refreshTotals() {
