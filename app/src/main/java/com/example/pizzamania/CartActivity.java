@@ -107,12 +107,10 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                     "\nDelivery: " + String.format("%.2f", Cart.getDeliveryFee()) +
                     "\n\nTOTAL: " + String.format("%.2f", Cart.getTotal());
 
-            new AlertDialog.Builder(this)
-                    .setTitle("Confirm Payment")
-                    .setMessage(summary)
-                    .setPositiveButton("Pay", (d, w) -> saveOrder(userId))
-                    .setNegativeButton("Cancel", null)
-                    .show();
+            Intent it = new Intent(CartActivity.this, PaymentActivity.class);
+            it.putExtra("total_amount", Cart.getTotal());
+            startActivity(it);
+
         });
     }
 

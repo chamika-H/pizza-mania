@@ -11,11 +11,12 @@
         android:roundIcon="@drawable/logoone"
         android:supportsRtl="true"
         android:theme="@style/Theme.Pizzaapp">
-
+        <activity
+            android:name=".PaymentActivity"
+            android:exported="false" />
         <activity
             android:name=".OrderDetailsActivity"
             android:exported="false" />
-
         <activity
             android:name=".TrackingActivity"
             android:exported="false" />
