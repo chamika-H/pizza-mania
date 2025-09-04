@@ -1,0 +1,83 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/pizza_bg">
+
+    <!-- Top bar with logout -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/btnLogout"
+            android:text="Logout"
+            android:backgroundTint="#D32F2F"
+            android:textColor="#FFFFFF"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="6dp" />
+    </LinearLayout>
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="32dp"
+        android:gravity="center"
+        android:shadowColor="#80000000"
+        android:shadowDx="2"
+        android:shadowDy="2"
+        android:shadowRadius="6"
+        android:text="🍕 PizzaMania"
+        android:textColor="#FFFFFF"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-black" />
+
+    <!-- Button section -->
+    <LinearLayout
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="24dp">
+
+        <Button
+            android:id="@+id/btnAddPizza"
+            android:layout_width="260dp"
+            android:layout_height="65dp"
+            android:layout_marginBottom="20dp"
+            android:backgroundTint="#D32F2F"
+            android:elevation="8dp"
+            android:text="Add Pizza"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/btnViewPizzas"
+            android:layout_width="260dp"
+            android:layout_height="65dp"
+            android:layout_marginBottom="20dp"
+            android:backgroundTint="#1976D2"
+            android:elevation="8dp"
+            android:text="View Pizzas"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/btnViewOrders"
+            android:layout_width="260dp"
+            android:layout_height="65dp"
+            android:backgroundTint="#388E3C"
+            android:elevation="8dp"
+            android:text="View Orders"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+    </LinearLayout>
+</LinearLayout>
