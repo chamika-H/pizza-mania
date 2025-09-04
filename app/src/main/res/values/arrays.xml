@@ -1,0 +1,13 @@
+<resources>
+    <string-array name="sizes">
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+    </string-array>
+
+    <string-array name="crusts">
+        <item>Thin</item>
+        <item>Thick</item>
+        <item>Cheese-filled</item>
+    </string-array>
+</resources>

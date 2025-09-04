@@ -1,48 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.pizzamania">
-
-    <!-- Permission to read images from gallery -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
-        android:label="PizzaMania"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/logoone"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/logoone"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        android:theme="@style/Theme.Pizzaapp">
 
-        <!-- Login Activity as Launcher -->
+        <activity
+            android:name=".OrderDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".TrackingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminLoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PizzaDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CartActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MenuActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Main Pizza Dashboard Activity -->
-        <activity
-            android:name=".LoginActivity"
-            android:exported="false" />
-
-        <!-- Add Pizza Activity -->
-        <activity
-            android:name=".AddPizzaActivity"
-            android:exported="false" />
-
-        <!-- View Pizzas Activity -->
-        <activity
-            android:name=".ViewPizzasActivity"
-            android:exported="false" />
-
-        <!-- Edit Pizza Activity -->
-        <activity
-            android:name=".EditPizzaActivity"
-            android:exported="false" />
-
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyAD3WBqyNznbkXWYu0nEOH1CdijW4-jEfw" />
     </application>
 
 </manifest>
