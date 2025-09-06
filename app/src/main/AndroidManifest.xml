@@ -2,8 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.pizzamania">
 
-    <!-- Permission to read images from gallery -->
+    <!-- Permissions -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -13,9 +16,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
-        <!-- Login Activity as Launcher -->
+        <!-- Google Maps API Key -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="YOUR_GOOGLE_MAPS_API_KEY_HERE" />
+
+        <!-- Launcher Activity -->
         <activity
-            android:name=".MainActivity"
+            android:name=".customer"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -23,25 +31,22 @@
             </intent-filter>
         </activity>
 
-        <!-- Main Pizza Dashboard Activity -->
-        <activity
-            android:name=".LoginActivity"
-            android:exported="false" />
+        <!-- Login and Admin -->
+        <activity android:name=".LoginActivity" android:exported="false" />
+        <activity android:name=".RegisterActivity" android:exported="false" />
+        <activity android:name=".AdminLoginActivity" android:exported="false" />
 
-        <!-- Add Pizza Activity -->
-        <activity
-            android:name=".AddPizzaActivity"
-            android:exported="false" />
+        <!-- Customer / Dashboard Activities -->
+        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".MenuActivity" android:exported="false" />
+        <activity android:name=".CartActivity" android:exported="false" />
+        <activity android:name=".PizzaDetailsActivity" android:exported="false" />
+        <activity android:name=".TrackingActivity" android:exported="false" />
 
-        <!-- View Pizzas Activity -->
-        <activity
-            android:name=".ViewPizzasActivity"
-            android:exported="false" />
-
-        <!-- Edit Pizza Activity -->
-        <activity
-            android:name=".EditPizzaActivity"
-            android:exported="false" />
+        <!-- Pizza Management Activities -->
+        <activity android:name=".AddPizzaActivity" android:exported="false" />
+        <activity android:name=".ViewPizzasActivity" android:exported="false" />
+        <activity android:name=".EditPizzaActivity" android:exported="false" />
 
     </application>
 

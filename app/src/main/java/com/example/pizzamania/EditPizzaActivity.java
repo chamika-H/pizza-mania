@@ -23,7 +23,7 @@ public class EditPizzaActivity extends AppCompatActivity {
     ImageView ivPizza;
     Button btnSelectImage, btnUpdatePizza;
     Bitmap selectedBitmap;
-    DBHelper dbHelper;
+    DatabaseHelper dbHelper;
     int pizzaId;
 
     @Override
@@ -40,7 +40,7 @@ public class EditPizzaActivity extends AppCompatActivity {
 
         btnUpdatePizza.setText("Update Pizza"); // change button text
 
-        dbHelper = new DBHelper(this);
+        dbHelper = new DatabaseHelper(this);
 
         // Get pizza ID from Intent
         pizzaId = getIntent().getIntExtra("pizzaId", -1);
@@ -60,13 +60,13 @@ public class EditPizzaActivity extends AppCompatActivity {
         Cursor cursor = dbHelper.getAllPizzas();
         if (cursor.moveToFirst()) {
             do {
-                int currId = cursor.getInt(cursor.getColumnIndexOrThrow(DBHelper.COL_ID));
+                int currId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_ID));
                 if (currId == id) {
-                    etName.setText(cursor.getString(cursor.getColumnIndexOrThrow(DBHelper.COL_NAME)));
-                    etPrice.setText(String.valueOf(cursor.getDouble(cursor.getColumnIndexOrThrow(DBHelper.COL_PRICE))));
-                    etDesc.setText(cursor.getString(cursor.getColumnIndexOrThrow(DBHelper.COL_DESC)));
+                    etName.setText(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NAME)));
+                    etPrice.setText(String.valueOf(cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_PRICE))));
+                    etDesc.setText(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_DESC)));
 
-                    byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow(DBHelper.COL_IMAGE));
+                    byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_IMAGE));
                     selectedBitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
                     ivPizza.setImageBitmap(selectedBitmap);
                     break;

@@ -21,7 +21,7 @@ public class AddPizzaActivity extends AppCompatActivity {
     ImageView ivPizza;
     Button btnSelectImage, btnAddPizza;
     Bitmap selectedBitmap;
-    DBHelper dbHelper;
+    DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,7 +35,7 @@ public class AddPizzaActivity extends AppCompatActivity {
         btnSelectImage = findViewById(R.id.btnSelectImage);
         btnAddPizza = findViewById(R.id.btnAddPizza);
 
-        dbHelper = new DBHelper(this);
+        dbHelper = new DatabaseHelper(this);
 
         btnSelectImage.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);

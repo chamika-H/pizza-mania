@@ -3,11 +3,13 @@ package com.example.pizzamania;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.widget.Toast;
+
 import java.util.ArrayList;
 
 public class ViewPizzasActivity extends AppCompatActivity {
@@ -15,7 +17,7 @@ public class ViewPizzasActivity extends AppCompatActivity {
     RecyclerView recyclerView;
     PizzaAdapter adapter;
     ArrayList<Pizza> pizzaList;
-    DBHelper dbHelper;
+    DatabaseHelper dbHelper; // <-- Use your correct database helper class
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,7 +27,7 @@ public class ViewPizzasActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        dbHelper = new DBHelper(this);
+        dbHelper = new DatabaseHelper(this); // <-- Correct class name
         pizzaList = new ArrayList<>();
 
         loadPizzas();
@@ -33,18 +35,18 @@ public class ViewPizzasActivity extends AppCompatActivity {
 
     private void loadPizzas() {
         pizzaList.clear();
-        Cursor cursor = dbHelper.getAllPizzas();
+        Cursor cursor = dbHelper.getAllPizzas(); // <-- Make sure this method exists in Databasehelper
         if (cursor != null && cursor.moveToFirst()) {
             do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBHelper.COL_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(DBHelper.COL_NAME));
-                double price = cursor.getDouble(cursor.getColumnIndexOrThrow(DBHelper.COL_PRICE));
-                String desc = cursor.getString(cursor.getColumnIndexOrThrow(DBHelper.COL_DESC));
-                byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow(DBHelper.COL_IMAGE));
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NAME));
+                double price = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_PRICE));
+                String desc = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_DESC));
+                byte[] imageBytes = cursor.getBlob(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_IMAGE));
 
                 // Convert byte[] to Bitmap
                 Bitmap bitmap = null;
-                if(imageBytes != null){
+                if (imageBytes != null) {
                     bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
                 }
 
@@ -58,7 +60,5 @@ public class ViewPizzasActivity extends AppCompatActivity {
 
         adapter = new PizzaAdapter(this, pizzaList, dbHelper);
         recyclerView.setAdapter(adapter);
-
     }
-
 }
