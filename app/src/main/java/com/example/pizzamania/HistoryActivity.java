@@ -16,8 +16,6 @@ public class HistoryActivity extends AppCompatActivity {
     private RecyclerView rvOrders;
     private TextView tvNoOrders;
     private DatabaseHelper db;
-    private OrderAdapter adapter;
-    private Cursor cursor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +28,7 @@ public class HistoryActivity extends AppCompatActivity {
 
         db = new DatabaseHelper(this);
 
-        // Get logged-in user ID
+        // Get the logged-in user ID
         SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
         long userId = prefs.getLong("user_id", -1);
 
@@ -39,18 +37,20 @@ public class HistoryActivity extends AppCompatActivity {
             return;
         }
 
-        // Get orders for this user
-        cursor = db.getOrdersByUser(userId);
+        // Fetch orders from database
+        Cursor cursor = db.getOrdersByUser(userId);
 
         if (cursor != null && cursor.getCount() > 0) {
-            adapter = new OrderAdapter(cursor, orderId -> {
+            OrderAdapter adapter = new OrderAdapter(cursor, orderId -> {
                 Intent intent = new Intent(HistoryActivity.this, OrderDetailsActivity.class);
                 intent.putExtra("order_id", orderId);
                 startActivity(intent);
             });
+
             rvOrders.setAdapter(adapter);
             tvNoOrders.setVisibility(View.GONE);
             rvOrders.setVisibility(View.VISIBLE);
+
         } else {
             showEmptyState();
         }
@@ -64,7 +64,6 @@ public class HistoryActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (adapter != null) adapter.closeCursor(); // Close cursor to avoid memory leaks
         if (db != null) db.close();
     }
 }

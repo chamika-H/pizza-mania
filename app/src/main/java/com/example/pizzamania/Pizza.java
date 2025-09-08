@@ -1,56 +1,46 @@
 package com.example.pizzamania;
 
-import android.graphics.Bitmap;
 import android.os.Parcel;
 import android.os.Parcelable;
 
 public class Pizza implements Parcelable {
-
     private int id;
     private String name;
     private double price;
     private String description;
-    private Bitmap image;     // DB image (nullable)
-    private int defaultImage; // drawable resource ID fallback
+    private int imageResId;  // ✅ Drawable resource ID (safe for Parcelable)
+    private String imageUrl; // ✅ Optional (for network images)
 
-    // Constructor for DB pizza
-    public Pizza(int id, String name, double price, String description, Bitmap image) {
+    // ---- Constructors ----
+    public Pizza(int id, String name, double price, String description, int imageResId) {
         this.id = id;
         this.name = name;
         this.price = price;
         this.description = description;
-        this.image = image;
-        this.defaultImage = 0; // no default
+        this.imageResId = imageResId;
+        this.imageUrl = null;
     }
 
-    // Constructor for default pizza (drawable resource)
-    public Pizza(String name, String description, double price, int defaultImage) {
-        this.id = -1; // not yet in DB
+    public Pizza(int id, String name, double price, String description, String imageUrl) {
+        this.id = id;
         this.name = name;
         this.price = price;
         this.description = description;
-        this.defaultImage = defaultImage;
-        this.image = null;
+        this.imageUrl = imageUrl;
+        this.imageResId = 0;
     }
 
-    // ================== Getters ==================
-    public int getId() { return id; }
-    public String getName() { return name; }
-    public double getPrice() { return price; }
-    public String getDescription() { return description; }
-    public Bitmap getImage() { return image; }
-    public int getDefaultImage() { return defaultImage; }
-
-    // ================== Parcelable ==================
+    // ---- Parcelable Constructor ----
     protected Pizza(Parcel in) {
         id = in.readInt();
         name = in.readString();
         price = in.readDouble();
         description = in.readString();
-        image = in.readParcelable(Bitmap.class.getClassLoader());
-        defaultImage = in.readInt();
+        imageResId = in.readInt();
+        imageUrl = in.readString();
     }
 
+    // ---- Parcelable Creator ----
     public static final Creator<Pizza> CREATOR = new Creator<Pizza>() {
         @Override
         public Pizza createFromParcel(Parcel in) {
@@ -74,7 +64,19 @@ public class Pizza implements Parcelable {
         parcel.writeString(name);
         parcel.writeDouble(price);
         parcel.writeString(description);
-        parcel.writeParcelable(image, flags);
-        parcel.writeInt(defaultImage);
+        parcel.writeInt(imageResId);
+        parcel.writeString(imageUrl);
     }
+
+    // ---- Getters ----
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getPrice() { return price; }
+    public String getDescription() { return description; }
+    public int getImageResId() { return imageResId; }
+    public String getImageUrl() { return imageUrl; }
+
+    // ---- Setters (optional) ----
+    public void setImageResId(int imageResId) { this.imageResId = imageResId; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }

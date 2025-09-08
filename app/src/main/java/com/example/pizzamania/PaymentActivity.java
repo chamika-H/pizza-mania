@@ -3,6 +3,8 @@ package com.example.pizzamania;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.*;
@@ -33,12 +35,10 @@ public class PaymentActivity extends AppCompatActivity {
         etCvv = findViewById(R.id.etCvv);
         btnConfirm = findViewById(R.id.btnConfirm);
 
-        // Get user ID & total amount
         SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
         userId = prefs.getLong("user_id", -1);
         totalAmount = getIntent().getDoubleExtra("total_amount", 0);
 
-        // Show/hide card details if "Card" is selected
         paymentMethods.setOnCheckedChangeListener((group, checkedId) ->
                 cardDetailsLayout.setVisibility(checkedId == R.id.rbCard ? View.VISIBLE : View.GONE)
         );
@@ -69,10 +69,8 @@ public class PaymentActivity extends AppCompatActivity {
         DatabaseHelper db = new DatabaseHelper(this);
         String time = java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
 
-        // Insert order
         long orderId = db.insertOrder(userId, Cart.getBranch(), Cart.getTotal(), time);
 
-        // Insert each cart item
         for (CartItem item : Cart.getItems()) {
             StringBuilder desc = new StringBuilder()
                     .append("Size: ").append(item.getSize())
@@ -81,8 +79,12 @@ public class PaymentActivity extends AppCompatActivity {
                 desc.append(" | Toppings: ").append(String.join(", ", item.getToppings()));
             }
 
-            // Convert Bitmap to byte[] to store in DB
-            byte[] imageBytes = bitmapToBytes(item.getPizza().getImage());
+            Bitmap bitmap = null;
+            int resId = item.getPizza().getImageResId();
+            if (resId != 0) {
+                bitmap = BitmapFactory.decodeResource(getResources(), resId);
+            }
+            byte[] imageBytes = bitmapToBytes(bitmap);
 
             db.insertOrderItem(
                     orderId,
@@ -90,11 +92,10 @@ public class PaymentActivity extends AppCompatActivity {
                     desc.toString(),
                     item.getQuantity(),
                     item.getLineTotal(),
-                    imageBytes // ✅ now passing byte[] instead of resource ID
+                    imageBytes
             );
         }
 
-        // Build receipt
         String receipt = "ORDER RECEIPT\n\n"
                 + "Order ID: " + orderId + "\n"
                 + "Branch: " + Cart.getBranch() + "\n"
@@ -105,24 +106,25 @@ public class PaymentActivity extends AppCompatActivity {
                 + "Delivery: Rs. " + String.format("%.2f", Cart.getDeliveryFee()) + "\n\n"
                 + "TOTAL: Rs. " + String.format("%.2f", Cart.getTotal());
 
-        // Clear cart
-        Cart.clear();
-
-        // Show receipt dialog
         new AlertDialog.Builder(this)
                 .setTitle("Payment Successful")
                 .setMessage(receipt)
                 .setCancelable(false)
                 .setPositiveButton("Go to Tracking", (dialog, which) -> {
+                    // Start TrackingActivity first
                     Intent it = new Intent(PaymentActivity.this, TrackingActivity.class);
                     it.putExtra("order_id", orderId);
                     startActivity(it);
+
+                    // THEN clear the cart
+                    Cart.clear();
+
                     finish();
                 })
                 .show();
     }
 
-    // Helper: convert Bitmap → byte[]
+
     private byte[] bitmapToBytes(Bitmap bitmap) {
         if (bitmap == null) return null;
         ByteArrayOutputStream stream = new ByteArrayOutputStream();

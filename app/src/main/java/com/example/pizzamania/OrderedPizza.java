@@ -1,14 +1,15 @@
 package com.example.pizzamania;
 
-import android.graphics.Bitmap;
+import java.util.Collections;
+import java.util.List;
 
 public class OrderedPizza {
     private final Pizza pizza;
-    private int quantity;            // make mutable for cart updates
+    private int quantity;            // mutable for cart updates
     private final double price;
     private final String name;
     private final String description;
-    private final Bitmap image;      // Bitmap instead of drawable ID
+    private final int imageResId;    // Drawable resource ID
 
     public OrderedPizza(Pizza pizza) {
         this.pizza = pizza;
@@ -16,7 +17,7 @@ public class OrderedPizza {
         this.price = pizza.getPrice();
         this.name = pizza.getName();
         this.description = pizza.getDescription();
-        this.image = pizza.getImage(); // get Bitmap from Pizza
+        this.imageResId = pizza.getImageResId(); // use drawable ID
     }
 
     public Pizza getPizza() {
@@ -28,7 +29,8 @@ public class OrderedPizza {
     }
 
     public void setQuantity(int quantity) {
-        this.quantity = quantity;    // allow quantity updates in cart
+        if (quantity < 1) quantity = 1;  // prevent zero or negative quantities
+        this.quantity = quantity;
     }
 
     public double getPrice() {
@@ -47,8 +49,8 @@ public class OrderedPizza {
         return description;
     }
 
-    public Bitmap getImage() {
-        return image;
+    public int getImageResId() {
+        return imageResId;
     }
 
     // Default example values for cart item
@@ -60,11 +62,7 @@ public class OrderedPizza {
         return "Thin";
     }
 
-    public java.util.List<String> getToppings() {
-        return java.util.Collections.singletonList("Cheese"); // example
-    }
-
-    public double getBasePrice() {
-        return price;
+    public List<String> getToppings() {
+        return Collections.singletonList("Cheese"); // example, can be replaced later
     }
 }

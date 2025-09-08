@@ -12,10 +12,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
-    EditText etLoginUser, etLoginPass;
-    Button btnLogin;
-    TextView tvRegister;
-    DatabaseHelper db;
+    private EditText etLoginUser, etLoginPass;
+    private Button btnLogin;
+    private TextView tvRegister;
+    private DatabaseHelper db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,30 +29,42 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tvRegister = findViewById(R.id.tvRegister);
 
+        // Login button click
         btnLogin.setOnClickListener(v -> {
-            String user = etLoginUser.getText().toString().trim();
-            String pass = etLoginPass.getText().toString().trim();
+            String username = etLoginUser.getText().toString().trim();
+            String password = etLoginPass.getText().toString().trim();
 
-            if (db.checkUser(user, pass)) {
-                // Get user ID from DB
-                long userId = db.getUserId(user, pass);
+            if (username.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Please enter username and password", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-                // Save user ID in SharedPreferences
-                SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+            if (db.checkUser(username, password)) {
+                // ✅ Get user ID
+                long userId = db.getUserId(username, password);
+
+                // ✅ Save session in SharedPreferences
+                SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putLong("user_id", userId);
+                editor.putBoolean("isLoggedIn", true); // important
                 editor.apply();
 
                 Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
 
-                // Start MenuActivity and finish LoginActivity
-                startActivity(new Intent(LoginActivity.this, MenuActivity.class));
+                // ✅ Go to MenuActivity and finish LoginActivity
+                Intent intent = new Intent(LoginActivity.this, MenuActivity.class);
+                startActivity(intent);
                 finish();
             } else {
-                Toast.makeText(this, "Invalid Username or Password", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
             }
         });
 
-        tvRegister.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
+        // Register link click
+        tvRegister.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+            startActivity(intent);
+        });
     }
 }

@@ -1,7 +1,6 @@
 package com.example.pizzamania;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,35 +47,47 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         h.qty.setText(String.valueOf(it.getQuantity()));
         h.price.setText(String.format("%.2f", it.getLineTotal()));
 
-        // ✅ Show Bitmap image
-        Bitmap bitmap = it.getPizza().getImage();
-        if (bitmap != null) {
-            h.image.setImageBitmap(bitmap);
+        // Load image from drawable resource
+        int imageResId = it.getPizza().getImageResId();
+        if (imageResId != 0) {
+            h.image.setImageResource(imageResId);
         } else {
-            h.image.setImageResource(R.drawable.pizza_placeholder); // fallback
+            h.image.setImageResource(R.drawable.pizza_placeholder);
         }
 
+        // Plus button
         h.btnPlus.setOnClickListener(v -> {
+            int index = h.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION) return;
+
             it.setQuantity(it.getQuantity() + 1);
-            notifyItemChanged(h.getAdapterPosition());
+            notifyItemChanged(index);
             if (listener != null) listener.onCartChanged();
         });
 
+        // Minus button
         h.btnMinus.setOnClickListener(v -> {
+            int index = h.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION) return;
+
             if (it.getQuantity() > 1) {
                 it.setQuantity(it.getQuantity() - 1);
-                notifyItemChanged(h.getAdapterPosition());
+                notifyItemChanged(index);
             } else {
-                int index = h.getAdapterPosition();
                 Cart.removeAt(index);
+                items.remove(index);
                 notifyItemRemoved(index);
             }
             if (listener != null) listener.onCartChanged();
         });
 
+        // Remove button
         h.btnRemove.setOnClickListener(v -> {
             int index = h.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION) return;
+
             Cart.removeAt(index);
+            items.remove(index);
             notifyItemRemoved(index);
             if (listener != null) listener.onCartChanged();
         });

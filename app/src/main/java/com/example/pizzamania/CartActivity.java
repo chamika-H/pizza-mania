@@ -3,6 +3,7 @@ package com.example.pizzamania;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.*;
@@ -47,21 +48,13 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 new String[]{"Colombo", "Galle"}
         );
         branchSpinner.setAdapter(spAdapter);
-
-        int initialPos = "Galle".equals(Cart.getBranch()) ? 1 : 0;
-        branchSpinner.setSelection(initialPos);
+        branchSpinner.setSelection("Galle".equals(Cart.getBranch()) ? 1 : 0);
 
         branchSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String branch = (String) parent.getItemAtPosition(position);
                 Cart.setBranch(branch);
-
-                if ("Colombo".equals(branch)) {
-                    Cart.setDeliveryFee(250);
-                } else {
-                    Cart.setDeliveryFee(300);
-                }
-
+                Cart.setDeliveryFee("Colombo".equals(branch) ? 250 : 300);
                 refreshTotals();
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
@@ -79,10 +72,6 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 Toast.makeText(this, "Cart is empty", Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (Cart.getBranch() == null || Cart.getBranch().isEmpty()) {
-                Toast.makeText(this, "Please select a branch", Toast.LENGTH_SHORT).show();
-                return;
-            }
 
             SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
             long userId = prefs.getLong("user_id", -1);
@@ -91,7 +80,10 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 return;
             }
 
-            saveOrder(userId);
+            // Open PaymentActivity instead of directly saving the order
+            Intent intent = new Intent(CartActivity.this, PaymentActivity.class);
+            intent.putExtra("total_amount", Cart.getTotal());
+            startActivity(intent);
         });
     }
 
@@ -109,17 +101,10 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 desc.append(" | Toppings: ").append(String.join(", ", item.getToppings()));
             }
 
-            // Convert Bitmap to byte[]
-            byte[] imageBlob = bitmapToBytes(item.getPizza().getImage());
+            byte[] imageBlob = bitmapToBytesFromPizza(item.getPizza());
 
-            db.insertOrderItem(
-                    orderId,
-                    item.getPizza().getName(),
-                    desc.toString(),
-                    item.getQuantity(),
-                    item.getLineTotal(),
-                    imageBlob // ✅ pass byte[] now
-            );
+            db.insertOrderItem(orderId, item.getPizza().getName(), desc.toString(),
+                    item.getQuantity(), item.getLineTotal(), imageBlob);
         }
 
         Cart.clear();
@@ -130,9 +115,10 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
         finish();
     }
 
-
-    private byte[] bitmapToBytes(Bitmap bitmap) {
-        if (bitmap == null) return null;
+    // Converts Pizza drawable resource to byte[] for DB storage
+    private byte[] bitmapToBytesFromPizza(Pizza pizza) {
+        if (pizza == null || pizza.getImageResId() == 0) return null;
+        Bitmap bitmap = BitmapFactory.decodeResource(getResources(), pizza.getImageResId());
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
         return stream.toByteArray();

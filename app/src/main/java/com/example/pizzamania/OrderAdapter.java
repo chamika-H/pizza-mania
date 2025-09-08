@@ -41,7 +41,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
 
         holder.tvBranch.setText("Branch: " + branch);
         holder.tvTime.setText("Time: " + time);
-        holder.tvTotal.setText("Total: " + String.format("%.2f", total));
+        holder.tvTotal.setText("Total: Rs. " + String.format("%.2f", total));
         holder.tvStatus.setText("Status: " + status);
 
         holder.itemView.setOnClickListener(v -> {
@@ -54,6 +54,10 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         return (cursor != null) ? cursor.getCount() : 0;
     }
 
+    public void closeCursor() {
+        if (cursor != null && !cursor.isClosed()) cursor.close();
+    }
+
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvBranch, tvTime, tvTotal, tvStatus;
 
@@ -64,9 +68,5 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
             tvTotal = itemView.findViewById(R.id.tvTotal);
             tvStatus = itemView.findViewById(R.id.tvStatus);
         }
-    }
-
-    public void closeCursor() {
-        if (cursor != null && !cursor.isClosed()) cursor.close();
     }
 }
