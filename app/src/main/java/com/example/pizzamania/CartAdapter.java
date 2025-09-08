@@ -47,20 +47,16 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         h.qty.setText(String.valueOf(it.getQuantity()));
         h.price.setText(String.format("%.2f", it.getLineTotal()));
 
-        // Load image from drawable resource
         int imageResId = it.getPizza().getImageResId();
-        if (imageResId != 0) {
-            h.image.setImageResource(imageResId);
-        } else {
-            h.image.setImageResource(R.drawable.pizza_placeholder);
-        }
+        h.image.setImageResource(imageResId != 0 ? imageResId : R.drawable.pizza_placeholder);
 
         // Plus button
         h.btnPlus.setOnClickListener(v -> {
             int index = h.getAdapterPosition();
             if (index == RecyclerView.NO_POSITION) return;
 
-            it.setQuantity(it.getQuantity() + 1);
+            CartItem current = items.get(index);
+            current.setQuantity(current.getQuantity() + 1);
             notifyItemChanged(index);
             if (listener != null) listener.onCartChanged();
         });
@@ -68,15 +64,19 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         // Minus button
         h.btnMinus.setOnClickListener(v -> {
             int index = h.getAdapterPosition();
-            if (index == RecyclerView.NO_POSITION) return;
+            if (index == RecyclerView.NO_POSITION || index >= items.size()) return;
 
-            if (it.getQuantity() > 1) {
-                it.setQuantity(it.getQuantity() - 1);
+            CartItem current = items.get(index);
+            if (current.getQuantity() > 1) {
+                current.setQuantity(current.getQuantity() - 1);
                 notifyItemChanged(index);
             } else {
-                Cart.removeAt(index);
-                items.remove(index);
-                notifyItemRemoved(index);
+                // Remove safely
+                if (index >= 0 && index < items.size()) {
+                    Cart.removeAt(index);
+                    items.remove(index);
+                    notifyItemRemoved(index);
+                }
             }
             if (listener != null) listener.onCartChanged();
         });
@@ -84,11 +84,13 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         // Remove button
         h.btnRemove.setOnClickListener(v -> {
             int index = h.getAdapterPosition();
-            if (index == RecyclerView.NO_POSITION) return;
+            if (index == RecyclerView.NO_POSITION || index >= items.size()) return;
 
-            Cart.removeAt(index);
-            items.remove(index);
-            notifyItemRemoved(index);
+            if (index >= 0 && index < items.size()) {
+                Cart.removeAt(index);
+                items.remove(index);
+                notifyItemRemoved(index);
+            }
             if (listener != null) listener.onCartChanged();
         });
     }

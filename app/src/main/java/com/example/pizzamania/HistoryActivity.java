@@ -28,16 +28,17 @@ public class HistoryActivity extends AppCompatActivity {
 
         db = new DatabaseHelper(this);
 
-        // Get the logged-in user ID
-        SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+        // Get logged-in user ID from the correct SharedPreferences
+        SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
         long userId = prefs.getLong("user_id", -1);
 
         if (userId == -1) {
+            // User not logged in
             showEmptyState();
             return;
         }
 
-        // Fetch orders from database
+        // Fetch orders for the currently logged-in user
         Cursor cursor = db.getOrdersByUser(userId);
 
         if (cursor != null && cursor.getCount() > 0) {
@@ -50,7 +51,6 @@ public class HistoryActivity extends AppCompatActivity {
             rvOrders.setAdapter(adapter);
             tvNoOrders.setVisibility(View.GONE);
             rvOrders.setVisibility(View.VISIBLE);
-
         } else {
             showEmptyState();
         }

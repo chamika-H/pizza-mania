@@ -6,9 +6,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> {
+public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHolder> {
 
     private Cursor cursor;
     private OnOrderClickListener listener;
@@ -22,51 +23,48 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         this.listener = listener;
     }
 
+    @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public OrderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_order, parent, false);
-        return new ViewHolder(view);
+        return new OrderViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        if (cursor == null || !cursor.moveToPosition(position)) return;
+    public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
+        if (!cursor.moveToPosition(position)) return;
 
         long orderId = cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_ID));
         String branch = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_BRANCH));
-        String time = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_TIME));
         double total = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_TOTAL));
+        String time = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_TIME));
         String status = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_STATUS));
 
+        holder.tvOrderId.setText("Order #" + orderId);
         holder.tvBranch.setText("Branch: " + branch);
-        holder.tvTime.setText("Time: " + time);
-        holder.tvTotal.setText("Total: Rs. " + String.format("%.2f", total));
+        holder.tvTotal.setText(String.format("Rs. %.2f", total));
         holder.tvStatus.setText("Status: " + status);
+        holder.tvTime.setText("Time: " + time);
 
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onOrderClick(orderId);
-        });
+        holder.itemView.setOnClickListener(v -> listener.onOrderClick(orderId));
     }
 
     @Override
     public int getItemCount() {
-        return (cursor != null) ? cursor.getCount() : 0;
+        return cursor == null ? 0 : cursor.getCount();
     }
 
-    public void closeCursor() {
-        if (cursor != null && !cursor.isClosed()) cursor.close();
-    }
+    public static class OrderViewHolder extends RecyclerView.ViewHolder {
+        TextView tvOrderId, tvBranch, tvTotal, tvStatus, tvTime;
 
-    public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvBranch, tvTime, tvTotal, tvStatus;
-
-        public ViewHolder(View itemView) {
+        public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
+            tvOrderId = itemView.findViewById(R.id.tvOrderId);
             tvBranch = itemView.findViewById(R.id.tvBranch);
-            tvTime = itemView.findViewById(R.id.tvTime);
             tvTotal = itemView.findViewById(R.id.tvTotal);
             tvStatus = itemView.findViewById(R.id.tvStatus);
+            tvTime = itemView.findViewById(R.id.tvTime);
         }
     }
 }

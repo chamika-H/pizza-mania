@@ -19,6 +19,8 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
     private CartAdapter adapter;
     private RecyclerView rv;
 
+    private DatabaseHelper db;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,6 +33,8 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
         tvTotal = findViewById(R.id.tvTotal);
         tvEmpty = findViewById(R.id.tvEmpty);
         branchSpinner = findViewById(R.id.branchSpinner);
+
+        db = new DatabaseHelper(this);
 
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new CartAdapter(this, Cart.getItems(), this);
@@ -73,22 +77,26 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 return;
             }
 
-            SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+            // ✅ Check the same SharedPreferences used in LoginActivity
+            SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
             long userId = prefs.getLong("user_id", -1);
             if (userId == -1) {
                 Toast.makeText(this, "User not logged in!", Toast.LENGTH_SHORT).show();
+                // Redirect to login and clear cart
+                Cart.clear();
+                Intent intent = new Intent(CartActivity.this, LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
                 return;
             }
 
-            // Open PaymentActivity instead of directly saving the order
-            Intent intent = new Intent(CartActivity.this, PaymentActivity.class);
-            intent.putExtra("total_amount", Cart.getTotal());
-            startActivity(intent);
+            // ✅ Save order and proceed
+            saveOrder(userId);
         });
     }
 
     private void saveOrder(long userId) {
-        DatabaseHelper db = new DatabaseHelper(this);
         String time = java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
 
         long orderId = db.insertOrder(userId, Cart.getBranch(), Cart.getTotal(), time);
@@ -107,15 +115,16 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                     item.getQuantity(), item.getLineTotal(), imageBlob);
         }
 
+        // Clear cart after saving
         Cart.clear();
 
-        Intent it = new Intent(CartActivity.this, TrackingActivity.class);
+        // ✅ Go to TrackingActivity
+        Intent it = new Intent(CartActivity.this, PaymentActivity.class);
         it.putExtra("order_id", orderId);
         startActivity(it);
         finish();
     }
 
-    // Converts Pizza drawable resource to byte[] for DB storage
     private byte[] bitmapToBytesFromPizza(Pizza pizza) {
         if (pizza == null || pizza.getImageResId() == 0) return null;
         Bitmap bitmap = BitmapFactory.decodeResource(getResources(), pizza.getImageResId());

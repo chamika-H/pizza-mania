@@ -20,6 +20,17 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // ✅ Check if user already logged in
+        SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
+        boolean isLoggedIn = prefs.getBoolean("isLoggedIn", false);
+        if (isLoggedIn) {
+            Intent intent = new Intent(this, MenuActivity.class);
+            startActivity(intent);
+            finish(); // skip login
+            return;
+        }
+
         setContentView(R.layout.activity_login);
 
         db = new DatabaseHelper(this);
@@ -44,7 +55,6 @@ public class LoginActivity extends AppCompatActivity {
                 long userId = db.getUserId(username, password);
 
                 // ✅ Save session in SharedPreferences
-                SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putLong("user_id", userId);
                 editor.putBoolean("isLoggedIn", true); // important
@@ -52,7 +62,7 @@ public class LoginActivity extends AppCompatActivity {
 
                 Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
 
-                // ✅ Go to MenuActivity and finish LoginActivity
+                // ✅ Go to MenuActivity
                 Intent intent = new Intent(LoginActivity.this, MenuActivity.class);
                 startActivity(intent);
                 finish();

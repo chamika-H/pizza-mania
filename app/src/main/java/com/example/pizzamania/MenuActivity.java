@@ -1,6 +1,7 @@
 package com.example.pizzamania;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.text.Editable;
@@ -53,10 +54,19 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
             else if (id == R.id.nav_history) startActivity(new Intent(this, HistoryActivity.class));
             else if (id == R.id.nav_settings) startActivity(new Intent(this, SettingsActivity.class));
             else if (id == R.id.nav_logout) {
+                // Clear cart
                 Cart.clear();
-                Intent intent = new Intent(this, LoginActivity.class);
+
+                // Clear user session
+                SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
+                prefs.edit().clear().apply();
+
+                // Redirect to LoginActivity and clear all previous activities
+                Intent intent = new Intent(MenuActivity.this, LoginActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
+
+                // Finish this activity
                 finish();
             }
             drawerLayout.closeDrawer(GravityCompat.START);
