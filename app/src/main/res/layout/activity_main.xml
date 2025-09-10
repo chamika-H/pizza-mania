@@ -79,5 +79,16 @@
             android:textColor="#FFFFFF"
             android:textSize="20sp" />
 
+        <Button
+            android:id="@+id/btnViewBranches"
+            android:layout_width="260dp"
+            android:layout_height="65dp"
+            android:backgroundTint="#388E3C"
+            android:elevation="8dp"
+            android:text="View Branches"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+
     </LinearLayout>
 </LinearLayout>

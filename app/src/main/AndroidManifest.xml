@@ -15,9 +15,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
         <activity
-            android:name=".CustomerOrdersActivity"
+            android:name=".EditBranchActivity"
             android:exported="false" />
-        <!-- ✅ Google Maps API Key -->
+        <activity
+            android:name=".ViewBranchesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddBranchActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CustomerOrdersActivity"
+            android:exported="false" /> <!-- ✅ Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyAD3WBqyNznbkXWYu0nEOH1CdijW4-jEfw" /> <!-- ✅ Launcher Activity -->
@@ -72,6 +80,8 @@
         <activity
             android:name=".EditPizzaActivity"
             android:exported="true" />
+
+
     </application>
 
 </manifest>

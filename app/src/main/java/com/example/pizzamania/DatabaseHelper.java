@@ -10,7 +10,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ---------- DB INFO ----------
     public static final String DB_NAME = "PizzaMania.db";
-    private static final int DB_VERSION = 5; // bumped version since we added pizzas + admin
+    private static final int DB_VERSION = 6; // bumped version since we added pizzas + admin
 
     // ---------- Users ----------
     public static final String TABLE_USERS = "users";
@@ -51,6 +51,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String ADMIN_USERNAME = "username";
     public static final String ADMIN_PASSWORD = "password";
     public static final String ADMIN_BRANCH = "branch";
+
+    // ---------- Branches ----------
+    public static final String TABLE_BRANCH = "branch";
+    public static final String BRANCH_ID = "id";
+    public static final String BRANCH_NAME = "name";
+    public static final String BRANCH_LOCATION = "location";
+    public static final String BRANCH_PHONE = "phone";
+    public static final String BRANCH_MANAGER = "manager";
+
 
     public DatabaseHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -93,6 +102,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_DESC + " TEXT, " +
                 COL_IMAGE + " BLOB)");
 
+        // Branches
+        db.execSQL("CREATE TABLE " + TABLE_BRANCH + " (" +
+                BRANCH_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                BRANCH_NAME + " TEXT NOT NULL, " +
+                BRANCH_LOCATION + " TEXT NOT NULL, " +
+                BRANCH_PHONE + " TEXT NOT NULL, " +
+                BRANCH_MANAGER + " TEXT NOT NULL)");
+
+
         // Admin
         db.execSQL("CREATE TABLE " + TABLE_ADMIN + " (" +
                 ADMIN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -114,6 +132,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_ITEMS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_PIZZA);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_ADMIN);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_BRANCH);
+
         onCreate(db);
     }
 
@@ -244,6 +264,46 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         int result = db.delete(TABLE_PIZZA, COL_ID + "=?", new String[]{String.valueOf(id)});
         return result > 0;
+    }
+
+
+    // -------------------- Branch Methods --------------------
+
+    // Insert branch
+    public boolean insertBranch(String name, String location, String phone, String manager) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(BRANCH_NAME, name);
+        values.put(BRANCH_LOCATION, location);
+        values.put(BRANCH_PHONE, phone);
+        values.put(BRANCH_MANAGER, manager);
+        long result = db.insert(TABLE_BRANCH, null, values);
+        return result != -1;
+    }
+
+    // Get all branches
+    public Cursor getAllBranches() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM " + TABLE_BRANCH, null);
+    }
+
+    // Update branch
+    public boolean updateBranch(int id, String name, String location, String phone, String manager) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(BRANCH_NAME, name);
+        values.put(BRANCH_LOCATION, location);
+        values.put(BRANCH_PHONE, phone);
+        values.put(BRANCH_MANAGER, manager);
+        int rows = db.update(TABLE_BRANCH, values, BRANCH_ID + "=?", new String[]{String.valueOf(id)});
+        return rows > 0;
+    }
+
+    // Delete branch
+    public boolean deleteBranch(int id) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int rows = db.delete(TABLE_BRANCH, BRANCH_ID + "=?", new String[]{String.valueOf(id)});
+        return rows > 0;
     }
 
     // -------------------- Admin Methods --------------------
