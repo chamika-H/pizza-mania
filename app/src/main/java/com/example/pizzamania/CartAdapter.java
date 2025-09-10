@@ -1,6 +1,8 @@
 package com.example.pizzamania;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,8 +49,14 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         h.qty.setText(String.valueOf(it.getQuantity()));
         h.price.setText(String.format("%.2f", it.getLineTotal()));
 
-        int imageResId = it.getPizza().getImageResId();
-        h.image.setImageResource(imageResId != 0 ? imageResId : R.drawable.pizza_placeholder);
+        // ✅ Load image (handle database pizza or default drawable)
+        if (it.getPizza().getDbImage() != null && it.getPizza().getDbImage().length > 0) {
+            Bitmap bitmap = BitmapFactory.decodeByteArray(it.getPizza().getDbImage(), 0, it.getPizza().getDbImage().length);
+            h.image.setImageBitmap(bitmap);
+        } else {
+            int imageResId = it.getPizza().getImageResId();
+            h.image.setImageResource(imageResId != 0 ? imageResId : R.drawable.pizza_placeholder);
+        }
 
         // Plus button
         h.btnPlus.setOnClickListener(v -> {
@@ -71,7 +79,6 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
                 current.setQuantity(current.getQuantity() - 1);
                 notifyItemChanged(index);
             } else {
-                // Remove safely
                 if (index >= 0 && index < items.size()) {
                     Cart.removeAt(index);
                     items.remove(index);

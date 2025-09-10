@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.pizzamania">
-
     <!-- Permissions -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -15,42 +14,64 @@
         android:roundIcon="@drawable/logoone"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-
+        <activity
+            android:name=".CustomerOrdersActivity"
+            android:exported="false" />
         <!-- ✅ Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAD3WBqyNznbkXWYu0nEOH1CdijW4-jEfw" />
-
-        <!-- ✅ Launcher Activity -->
+            android:value="AIzaSyAD3WBqyNznbkXWYu0nEOH1CdijW4-jEfw" /> <!-- ✅ Launcher Activity -->
         <activity
             android:name=".customer"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-
-        <!-- ✅ Authentication Activities -->
-        <activity android:name=".LoginActivity" android:exported="true" />
-        <activity android:name=".RegisterActivity" android:exported="true" />
-        <activity android:name=".AdminLoginActivity" android:exported="true" />
-
-        <!-- ✅ Main User Flow -->
-        <activity android:name=".MainActivity" android:exported="true" />
-        <activity android:name=".MenuActivity" android:exported="true" />
-        <activity android:name=".CartActivity" android:exported="true" />
-        <activity android:name=".PizzaDetailsActivity" android:exported="true" />
-        <activity android:name=".TrackingActivity" android:exported="true" />
-        <activity android:name=".PaymentActivity" android:exported="true" />
-        <activity android:name=".HistoryActivity" android:exported="true" />
-        <activity android:name=".OrderDetailsActivity" android:exported="true" />
-
-        <!-- ✅ Pizza Management -->
-        <activity android:name=".AddPizzaActivity" android:exported="true" />
-        <activity android:name=".ViewPizzasActivity" android:exported="true" />
-        <activity android:name=".EditPizzaActivity" android:exported="true" />
-
+        </activity> <!-- ✅ Authentication Activities -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true" />
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="true" />
+        <activity
+            android:name=".AdminLoginActivity"
+            android:exported="true" /> <!-- ✅ Main User Flow -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true" />
+        <activity
+            android:name=".MenuActivity"
+            android:exported="true" />
+        <activity
+            android:name=".CartActivity"
+            android:exported="true" />
+        <activity
+            android:name=".PizzaDetailsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".TrackingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".PaymentActivity"
+            android:exported="true" />
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="true" />
+        <activity
+            android:name=".OrderDetailsActivity"
+            android:exported="true" /> <!-- ✅ Pizza Management -->
+        <activity
+            android:name=".AddPizzaActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ViewPizzasActivity"
+            android:exported="true" />
+        <activity
+            android:name=".EditPizzaActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

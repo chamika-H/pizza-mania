@@ -8,10 +8,17 @@ public class Pizza implements Parcelable {
     private String name;
     private double price;
     private String description;
-    private int imageResId;  // ✅ Drawable resource ID (safe for Parcelable)
-    private String imageUrl; // ✅ Optional (for network images)
+
+    // Customer parts
+    private int imageResId;  // Drawable resource ID
+    private String imageUrl; // Optional for network images
+
+    // Admin part
+    private byte[] dbImage;  // ✅ Image from database (byte array)
 
     // ---- Constructors ----
+
+    // Customer constructor (drawable)
     public Pizza(int id, String name, double price, String description, int imageResId) {
         this.id = id;
         this.name = name;
@@ -19,8 +26,10 @@ public class Pizza implements Parcelable {
         this.description = description;
         this.imageResId = imageResId;
         this.imageUrl = null;
+        this.dbImage = null;
     }
 
+    // Customer constructor (URL)
     public Pizza(int id, String name, double price, String description, String imageUrl) {
         this.id = id;
         this.name = name;
@@ -28,6 +37,18 @@ public class Pizza implements Parcelable {
         this.description = description;
         this.imageUrl = imageUrl;
         this.imageResId = 0;
+        this.dbImage = null;
+    }
+
+    // Admin constructor (DB image)
+    public Pizza(int id, String name, double price, String description, byte[] dbImage) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.dbImage = dbImage;
+        this.imageResId = 0;
+        this.imageUrl = null;
     }
 
     // ---- Parcelable Constructor ----
@@ -38,6 +59,7 @@ public class Pizza implements Parcelable {
         description = in.readString();
         imageResId = in.readInt();
         imageUrl = in.readString();
+        dbImage = in.createByteArray();
     }
 
     // ---- Parcelable Creator ----
@@ -66,6 +88,7 @@ public class Pizza implements Parcelable {
         parcel.writeString(description);
         parcel.writeInt(imageResId);
         parcel.writeString(imageUrl);
+        parcel.writeByteArray(dbImage);
     }
 
     // ---- Getters ----
@@ -75,8 +98,10 @@ public class Pizza implements Parcelable {
     public String getDescription() { return description; }
     public int getImageResId() { return imageResId; }
     public String getImageUrl() { return imageUrl; }
+    public byte[] getDbImage() { return dbImage; }
 
     // ---- Setters (optional) ----
     public void setImageResId(int imageResId) { this.imageResId = imageResId; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public void setDbImage(byte[] dbImage) { this.dbImage = dbImage; }
 }

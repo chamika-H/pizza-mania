@@ -126,12 +126,28 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
     }
 
     private byte[] bitmapToBytesFromPizza(Pizza pizza) {
-        if (pizza == null || pizza.getImageResId() == 0) return null;
-        Bitmap bitmap = BitmapFactory.decodeResource(getResources(), pizza.getImageResId());
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
-        return stream.toByteArray();
+        if (pizza == null) return null;
+
+        try {
+            if (pizza.getDbImage() != null && pizza.getDbImage().length > 0) {
+                // ✅ Database pizza: use stored byte array directly
+                return pizza.getDbImage();  // do NOT load entire bitmap into Intent
+            } else if (pizza.getImageResId() != 0) {
+                // Default drawable pizza: convert drawable to byte[]
+                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), pizza.getImageResId());
+                ByteArrayOutputStream stream = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+                return stream.toByteArray();
+            } else {
+                return null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
+
+
 
     private void refreshTotals() {
         tvSubtotal.setText(String.format("%.2f", Cart.getSubtotal()));

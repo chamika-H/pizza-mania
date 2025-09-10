@@ -70,7 +70,7 @@
             android:textSize="20sp" />
 
         <Button
-            android:id="@+id/btnViewOrders"
+            android:id="@+id/btnCustomerOrders"
             android:layout_width="260dp"
             android:layout_height="65dp"
             android:backgroundTint="#388E3C"

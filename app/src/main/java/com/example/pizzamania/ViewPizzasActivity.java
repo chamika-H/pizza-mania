@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -15,7 +16,7 @@ public class ViewPizzasActivity extends AppCompatActivity {
     RecyclerView recyclerView;
     PizzaAdapter adapter;
     ArrayList<Pizza> pizzaList;
-    DatabaseHelper dbHelper; // your database helper class
+    DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,17 +34,17 @@ public class ViewPizzasActivity extends AppCompatActivity {
 
     private void loadPizzas() {
         pizzaList.clear();
-        Cursor cursor = dbHelper.getAllPizzas(); // Make sure this returns columns: ID, NAME, PRICE, DESC, IMAGE
+        Cursor cursor = dbHelper.getAllPizzas();
         if (cursor != null && cursor.moveToFirst()) {
             do {
                 int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_ID));
                 String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NAME));
                 double price = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_PRICE));
                 String desc = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_DESC));
-                int imageResId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_IMAGE));
+                byte[] dbImage = cursor.getBlob(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_IMAGE));
 
-                // Create Pizza using the constructor with imageResId
-                pizzaList.add(new Pizza(id, name, price, desc, imageResId));
+                // Add pizza from database (with image)
+                pizzaList.add(new Pizza(id, name, price, desc, dbImage));
 
             } while (cursor.moveToNext());
             cursor.close();
@@ -51,7 +52,8 @@ public class ViewPizzasActivity extends AppCompatActivity {
             Toast.makeText(this, "No pizzas found!", Toast.LENGTH_SHORT).show();
         }
 
-        adapter = new PizzaAdapter(this, pizzaList, dbHelper);
+        adapter = new PizzaAdapter(this, pizzaList, dbHelper, true);
         recyclerView.setAdapter(adapter);
+
     }
 }

@@ -54,19 +54,12 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
             else if (id == R.id.nav_history) startActivity(new Intent(this, HistoryActivity.class));
             else if (id == R.id.nav_settings) startActivity(new Intent(this, SettingsActivity.class));
             else if (id == R.id.nav_logout) {
-                // Clear cart
                 Cart.clear();
-
-                // Clear user session
                 SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
                 prefs.edit().clear().apply();
-
-                // Redirect to LoginActivity and clear all previous activities
-                Intent intent = new Intent(MenuActivity.this, LoginActivity.class);
+                Intent intent = new Intent(MenuActivity.this, customer.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
-
-                // Finish this activity
                 finish();
             }
             drawerLayout.closeDrawer(GravityCompat.START);
@@ -79,15 +72,24 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
             data = loadPizzasFromDB();
         }
 
-        adapter = new PizzaAdapter(this, new ArrayList<>(data), dbHelper);
+        adapter = new PizzaAdapter(this, new ArrayList<>(data), dbHelper, false);
         rv.setLayoutManager(new GridLayoutManager(this, 2));
         rv.setAdapter(adapter);
 
+        // ✅ FIXED: handle both default and DB pizzas
         adapter.setOnBuyClickListener(position -> {
             Pizza selectedPizza = adapter.getItem(position);
-            Intent intent = new Intent(MenuActivity.this, PizzaDetailsActivity.class);
-            intent.putExtra("selectedPizza", selectedPizza);
-            startActivity(intent);
+            Intent it = new Intent(MenuActivity.this, PizzaDetailsActivity.class);
+
+            if (selectedPizza.getDbImage() != null && selectedPizza.getDbImage().length > 0) {
+                // Database pizza -> pass ID
+                it.putExtra("pizza_id", selectedPizza.getId());
+            } else {
+                // Default drawable pizza -> pass Parcelable
+                it.putExtra("selectedPizza", selectedPizza);
+            }
+
+            startActivity(it);
         });
 
         search.addTextChangedListener(new TextWatcher() {
@@ -110,11 +112,20 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
                         String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NAME));
                         String desc = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_DESC));
                         double price = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_PRICE));
-                        int resId = getDefaultPizzaResId(name);
-                        pizzas.add(new Pizza(id, name, price, desc, resId));
+                        byte[] dbImage = cursor.getBlob(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_IMAGE));
+
+                        if (dbImage != null && dbImage.length > 0) {
+                            pizzas.add(new Pizza(id, name, price, desc, dbImage));
+                        } else {
+                            int resId = getDefaultPizzaResId(name);
+                            pizzas.add(new Pizza(id, name, price, desc, resId));
+                        }
+
                     } while (cursor.moveToNext());
                 }
-            } finally { cursor.close(); }
+            } finally {
+                cursor.close();
+            }
         }
         return pizzas;
     }

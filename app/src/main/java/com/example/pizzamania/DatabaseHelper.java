@@ -213,14 +213,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // -------------------- Pizza Methods --------------------
     public boolean addPizza(String name, double price, String desc, byte[] image) {
         SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put(COL_NAME, name);
-        cv.put(COL_PRICE, price);
-        cv.put(COL_DESC, desc);
-        cv.put(COL_IMAGE, image);
-        long result = db.insert(TABLE_PIZZA, null, cv);
+        ContentValues values = new ContentValues();
+        values.put(COL_NAME, name);
+        values.put(COL_PRICE, price);
+        values.put(COL_DESC, desc);
+        values.put(COL_IMAGE, image);
+
+        long result = db.insert(TABLE_PIZZA, null, values);
         return result != -1;
     }
+
 
     public Cursor getAllPizzas() {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -257,4 +259,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return result;
     }
+    public Pizza getPizzaById(int id) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_PIZZA, // your pizza table name
+                new String[]{COL_ID, COL_NAME, COL_PRICE, COL_DESC, COL_IMAGE},
+                COL_ID + "=?",
+                new String[]{String.valueOf(id)},
+                null, null, null
+        );
+
+        Pizza pizza = null;
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME));
+                double price = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_PRICE));
+                String desc = cursor.getString(cursor.getColumnIndexOrThrow(COL_DESC));
+                byte[] image = cursor.getBlob(cursor.getColumnIndexOrThrow(COL_IMAGE));
+
+                pizza = new Pizza(id, name, price, desc, image);
+            }
+            cursor.close();
+        }
+        return pizza;
+    }
+
 }
