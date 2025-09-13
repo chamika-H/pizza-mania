@@ -3,6 +3,8 @@
     package="com.example.pizzamania">
     <!-- Permissions -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -14,6 +16,9 @@
         android:roundIcon="@drawable/logoone"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        <activity
+            android:name=".ViewProfileActivity"
+            android:exported="false" />
         <activity
             android:name=".EditBranchActivity"
             android:exported="false" />
@@ -53,6 +58,7 @@
         <activity
             android:name=".MenuActivity"
             android:exported="true" />
+
         <activity
             android:name=".CartActivity"
             android:exported="true" />
@@ -80,8 +86,6 @@
         <activity
             android:name=".EditPizzaActivity"
             android:exported="true" />
-
-
     </application>
 
 </manifest>

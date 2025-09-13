@@ -50,7 +50,7 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
 
         navigationView.setNavigationItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_profile) startActivity(new Intent(this, ProfileActivity.class));
+            if (id == R.id.nav_profile) startActivity(new Intent(this, ViewProfileActivity.class));
             else if (id == R.id.nav_history) startActivity(new Intent(this, HistoryActivity.class));
             else if (id == R.id.nav_settings) startActivity(new Intent(this, SettingsActivity.class));
             else if (id == R.id.nav_logout) {
@@ -166,3 +166,5 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
     @Override
     public void onCartUpdated() { updateCartBadge(); }
 }
+
+

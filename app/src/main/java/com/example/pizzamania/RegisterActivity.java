@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    EditText etUsername, etPassword;
+    EditText etEmail, etUsername, etPassword, etAddress, etPhone;
     Button btnRegister;
     TextView tvLogin;
     DatabaseHelper db;
@@ -23,28 +23,38 @@ public class RegisterActivity extends AppCompatActivity {
 
         db = new DatabaseHelper(this);
 
+        // Initialize all fields
+        etEmail = findViewById(R.id.etEmail);
         etUsername = findViewById(R.id.etUsername);
         etPassword = findViewById(R.id.etPassword);
+        etAddress = findViewById(R.id.etAddress);
+        etPhone = findViewById(R.id.etPhone);
         btnRegister = findViewById(R.id.btnRegister);
         tvLogin = findViewById(R.id.tvLogin);
 
         btnRegister.setOnClickListener(v -> {
-            String user = etUsername.getText().toString();
-            String pass = etPassword.getText().toString();
+            String email = etEmail.getText().toString().trim();
+            String user = etUsername.getText().toString().trim();
+            String pass = etPassword.getText().toString().trim();
+            String address = etAddress.getText().toString().trim();
+            String phone = etPhone.getText().toString().trim();
 
-            if (user.isEmpty() || pass.isEmpty()) {
+            if (email.isEmpty() || user.isEmpty() || pass.isEmpty() || address.isEmpty() || phone.isEmpty()) {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             } else {
-                boolean inserted = db.insertData(user, pass);
+                boolean inserted = db.insertData(email, user, pass, address, phone);
                 if (inserted) {
                     Toast.makeText(this, "Registered Successfully", Toast.LENGTH_SHORT).show();
                     startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
+                    finish();
                 } else {
                     Toast.makeText(this, "Registration Failed", Toast.LENGTH_SHORT).show();
                 }
             }
         });
 
-        tvLogin.setOnClickListener(v -> startActivity(new Intent(RegisterActivity.this, LoginActivity.class)));
+        tvLogin.setOnClickListener(v ->
+                startActivity(new Intent(RegisterActivity.this, LoginActivity.class))
+        );
     }
 }

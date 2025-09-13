@@ -10,7 +10,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ---------- DB INFO ----------
     public static final String DB_NAME = "PizzaMania.db";
-    private static final int DB_VERSION = 6; // bumped version since we added pizzas + admin
+    private static final int DB_VERSION = 7; // bumped version since we added pizzas + admin
 
     // ---------- Users ----------
     public static final String TABLE_USERS = "users";
@@ -70,8 +70,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         // Users
         db.execSQL("CREATE TABLE " + TABLE_USERS + " (" +
                 COL_1 + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "EMAIL TEXT, " +
                 COL_2 + " TEXT, " +
-                COL_3 + " TEXT)");
+                COL_3 + " TEXT, " +
+                "ADDRESS TEXT, " +
+                "PHONE TEXT, " +
+                "PROFILE_PIC TEXT)");
 
         // Orders
         db.execSQL("CREATE TABLE " + TABLE_ORDERS + " (" +
@@ -110,7 +114,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 BRANCH_PHONE + " TEXT NOT NULL, " +
                 BRANCH_MANAGER + " TEXT NOT NULL)");
 
-
         // Admin
         db.execSQL("CREATE TABLE " + TABLE_ADMIN + " (" +
                 ADMIN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -138,35 +141,101 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // -------------------- User Methods --------------------
-    public boolean insertData(String username, String password) {
+    public boolean insertData(String email, String username, String password, String address, String phone) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues cv = new ContentValues();
+        cv.put("EMAIL", email);
         cv.put(COL_2, username);
         cv.put(COL_3, password);
+        cv.put("ADDRESS", address);
+        cv.put("PHONE", phone);
         long result = db.insert(TABLE_USERS, null, cv);
         return result != -1;
     }
 
-    public boolean checkUser(String username, String password) {
+    public boolean checkUser(String identifier, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_USERS + " WHERE USERNAME=? AND PASSWORD=?",
-                new String[]{username, password});
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_USERS +
+                        " WHERE (USERNAME=? OR EMAIL=?) AND PASSWORD=?",
+                new String[]{identifier, identifier, password});
         boolean exists = c.getCount() > 0;
         c.close();
         return exists;
     }
 
-    public long getUserId(String username, String password) {
+    public long getUserId(String identifier, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor c = db.rawQuery("SELECT " + COL_1 + " FROM " + TABLE_USERS +
-                        " WHERE " + COL_2 + "=? AND " + COL_3 + "=?",
-                new String[]{username, password});
+                        " WHERE (USERNAME=? OR EMAIL=?) AND PASSWORD=?",
+                new String[]{identifier, identifier, password});
         long userId = -1;
         if (c.moveToFirst()) {
             userId = c.getLong(c.getColumnIndexOrThrow(COL_1));
         }
         c.close();
         return userId;
+    }
+
+    // ✅ Get full user by ID (for ViewProfile)
+    public User getUserById(long userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_USERS + " WHERE " + COL_1 + "=?",
+                new String[]{String.valueOf(userId)});
+        User user = null;
+
+        if (c != null && c.moveToFirst()) {
+            String username = getColumnValueSafely(c, COL_2);
+            String email = getColumnValueSafely(c, "EMAIL");
+            String password = getColumnValueSafely(c, COL_3);
+            String profilePic = getColumnValueSafely(c, "PROFILE_PIC");
+            String address = getColumnValueSafely(c, "ADDRESS");
+            String phone = getColumnValueSafely(c, "PHONE");
+
+            user = new User(
+                    c.getLong(c.getColumnIndexOrThrow(COL_1)),
+                    username,
+                    email,
+                    password,
+                    profilePic,
+                    address,
+                    phone
+            );
+            c.close();
+        }
+        return user;
+    }
+
+    // ✅ Update all profile fields (excluding password) – only ONE definition now
+    public boolean updateUserDetails(long id, String username, String email, String address, String phone, String profilePic) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_2, username);
+        values.put("EMAIL", email);
+        values.put("ADDRESS", address);
+        values.put("PHONE", phone);
+        values.put("PROFILE_PIC", profilePic);
+        int rows = db.update(TABLE_USERS, values, COL_1 + "=?", new String[]{String.valueOf(id)});
+        return rows > 0;
+    }
+
+    // Helper to avoid crashes if column doesn't exist
+    private String getColumnValueSafely(Cursor c, String columnName) {
+        int index = c.getColumnIndex(columnName);
+        if (index != -1) {
+            return c.getString(index);
+        }
+        return null;
+    }
+
+    // -------------------- Update user (including password) --------------------
+    public boolean updateUser(long id, String email, String password, String profilePic) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("email", email);
+        values.put("password", password);
+        values.put("profile_pic", profilePic);
+        int rows = db.update(TABLE_USERS, values, "ID=?", new String[]{String.valueOf(id)});
+        return rows > 0;
     }
 
     // -------------------- Orders Methods --------------------
@@ -192,7 +261,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(ITEM_DESC, desc);
         cv.put(ITEM_QTY, qty);
         cv.put(ITEM_PRICE, price);
-        cv.put(ITEM_IMAGE, imageBlob); // ✅ store Bitmap as BLOB
+        cv.put(ITEM_IMAGE, imageBlob);
         cv.put(ITEM_ORDER_ID, orderId);
         db.insert(TABLE_ITEMS, null, cv);
     }
@@ -238,11 +307,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_PRICE, price);
         values.put(COL_DESC, desc);
         values.put(COL_IMAGE, image);
-
         long result = db.insert(TABLE_PIZZA, null, values);
         return result != -1;
     }
-
 
     public Cursor getAllPizzas() {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -266,10 +333,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result > 0;
     }
 
-
     // -------------------- Branch Methods --------------------
-
-    // Insert branch
     public boolean insertBranch(String name, String location, String phone, String manager) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -281,13 +345,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // Get all branches
     public Cursor getAllBranches() {
         SQLiteDatabase db = this.getReadableDatabase();
         return db.rawQuery("SELECT * FROM " + TABLE_BRANCH, null);
     }
 
-    // Update branch
     public boolean updateBranch(int id, String name, String location, String phone, String manager) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -299,7 +361,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rows > 0;
     }
 
-    // Delete branch
     public boolean deleteBranch(int id) {
         SQLiteDatabase db = this.getWritableDatabase();
         int rows = db.delete(TABLE_BRANCH, BRANCH_ID + "=?", new String[]{String.valueOf(id)});
@@ -319,10 +380,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return result;
     }
+
     public Pizza getPizzaById(int id) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.query(
-                TABLE_PIZZA, // your pizza table name
+                TABLE_PIZZA,
                 new String[]{COL_ID, COL_NAME, COL_PRICE, COL_DESC, COL_IMAGE},
                 COL_ID + "=?",
                 new String[]{String.valueOf(id)},
@@ -336,12 +398,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 double price = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_PRICE));
                 String desc = cursor.getString(cursor.getColumnIndexOrThrow(COL_DESC));
                 byte[] image = cursor.getBlob(cursor.getColumnIndexOrThrow(COL_IMAGE));
-
                 pizza = new Pizza(id, name, price, desc, image);
             }
             cursor.close();
         }
         return pizza;
     }
-
 }
