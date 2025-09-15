@@ -17,10 +17,10 @@ public class AdminLoginActivity extends AppCompatActivity {
     Button btnLogin;
 
     // Two allowed admins
-    private final String ADMIN1_USER = "admin_colombo";
+    private final String ADMIN1_USER = "colombo";
     private final String ADMIN1_PASS = "1234";
 
-    private final String ADMIN2_USER = "admin_galle";
+    private final String ADMIN2_USER = "galle";
     private final String ADMIN2_PASS = "5678";
 
     @Override
@@ -47,14 +47,14 @@ public class AdminLoginActivity extends AppCompatActivity {
 
             if (user.equals(ADMIN1_USER) && pass.equals(ADMIN1_PASS)) {
                 if (location.equals("Colombo")) {
-                    Toast.makeText(this, "Welcome Admin 1 (Colombo)", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Welcome Admin (Colombo)", Toast.LENGTH_SHORT).show();
                     navigateToMain();
                 } else {
                     Toast.makeText(this, "Access Denied: Admin1 can only log in from Colombo!", Toast.LENGTH_LONG).show();
                 }
             } else if (user.equals(ADMIN2_USER) && pass.equals(ADMIN2_PASS)) {
                 if (location.equals("Galle")) {
-                    Toast.makeText(this, "Welcome Admin 2 (Galle)", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Welcome Admin (Galle)", Toast.LENGTH_SHORT).show();
                     navigateToMain();
                 } else {
                     Toast.makeText(this, "Access Denied: Admin2 can only log in from Galle!", Toast.LENGTH_LONG).show();

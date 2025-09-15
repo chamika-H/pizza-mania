@@ -34,6 +34,7 @@
         android:id="@+id/btnLogin"
         android:text="Login"
         android:layout_width="match_parent"
+        android:backgroundTint="#9C27B0"
         android:layout_height="wrap_content" />
 
     <TextView

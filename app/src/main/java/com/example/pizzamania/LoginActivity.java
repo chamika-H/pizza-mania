@@ -40,36 +40,34 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tvRegister = findViewById(R.id.tvRegister);
 
+
         // Login button click
         btnLogin.setOnClickListener(v -> {
-            String username = etLoginUser.getText().toString().trim();
+            String identifier = etLoginUser.getText().toString().trim(); // can be email or username
             String password = etLoginPass.getText().toString().trim();
 
-            if (username.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Please enter username and password", Toast.LENGTH_SHORT).show();
+            if (identifier.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Please enter username/email and password", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            if (db.checkUser(username, password)) {
-                // ✅ Get user ID
-                long userId = db.getUserId(username, password);
+            if (db.checkUser(identifier, password)) {
+                long userId = db.getUserId(identifier, password);
 
-                // ✅ Save session in SharedPreferences
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putLong("user_id", userId);
-                editor.putBoolean("isLoggedIn", true); // important
+                editor.putBoolean("isLoggedIn", true);
                 editor.apply();
 
                 Toast.makeText(this, "Login Successful", Toast.LENGTH_SHORT).show();
-
-                // ✅ Go to MenuActivity
-                Intent intent = new Intent(LoginActivity.this, MenuActivity.class);
-                startActivity(intent);
+                startActivity(new Intent(LoginActivity.this, MenuActivity.class));
                 finish();
             } else {
-                Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Invalid username/email or password", Toast.LENGTH_SHORT).show();
             }
         });
+
+
 
         // Register link click
         tvRegister.setOnClickListener(v -> {

@@ -77,12 +77,10 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 return;
             }
 
-            // ✅ Check the same SharedPreferences used in LoginActivity
             SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
             long userId = prefs.getLong("user_id", -1);
             if (userId == -1) {
                 Toast.makeText(this, "User not logged in!", Toast.LENGTH_SHORT).show();
-                // Redirect to login and clear cart
                 Cart.clear();
                 Intent intent = new Intent(CartActivity.this, LoginActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -91,7 +89,6 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 return;
             }
 
-            // ✅ Save order and proceed
             saveOrder(userId);
         });
     }
@@ -99,7 +96,14 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
     private void saveOrder(long userId) {
         String time = java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
 
-        long orderId = db.insertOrder(userId, Cart.getBranch(), Cart.getTotal(), time);
+        // Calculate totals BEFORE clearing the cart
+        double subtotal = Cart.getSubtotal();
+        double tax = Cart.getTax();
+        double delivery = Cart.getDeliveryFee();
+        double total = Cart.getTotal();
+        String branch = Cart.getBranch();
+
+        long orderId = db.insertOrder(userId, branch, total, time);
 
         for (CartItem item : Cart.getItems()) {
             StringBuilder desc = new StringBuilder()
@@ -115,12 +119,18 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                     item.getQuantity(), item.getLineTotal(), imageBlob);
         }
 
-        // Clear cart after saving
-        Cart.clear();
-
-        // ✅ Go to TrackingActivity
+        // Go to PaymentActivity with totals passed
         Intent it = new Intent(CartActivity.this, PaymentActivity.class);
         it.putExtra("order_id", orderId);
+        it.putExtra("subtotal", subtotal);
+        it.putExtra("tax", tax);
+        it.putExtra("delivery", delivery);
+        it.putExtra("total", total);
+        it.putExtra("branch", branch);
+
+        // Clear cart AFTER sending intent
+        Cart.clear();
+
         startActivity(it);
         finish();
     }
@@ -130,10 +140,8 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
 
         try {
             if (pizza.getDbImage() != null && pizza.getDbImage().length > 0) {
-                // ✅ Database pizza: use stored byte array directly
-                return pizza.getDbImage();  // do NOT load entire bitmap into Intent
+                return pizza.getDbImage();
             } else if (pizza.getImageResId() != 0) {
-                // Default drawable pizza: convert drawable to byte[]
                 Bitmap bitmap = BitmapFactory.decodeResource(getResources(), pizza.getImageResId());
                 ByteArrayOutputStream stream = new ByteArrayOutputStream();
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
@@ -146,8 +154,6 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
             return null;
         }
     }
-
-
 
     private void refreshTotals() {
         tvSubtotal.setText(String.format("%.2f", Cart.getSubtotal()));
