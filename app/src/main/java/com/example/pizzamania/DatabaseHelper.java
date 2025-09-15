@@ -18,6 +18,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_2 = "USERNAME";
     public static final String COL_3 = "PASSWORD";
 
+    //---------OrderStatus-----------
+
+    public static final String STATUS_PLACED = "PLACED";
+    public static final String STATUS_BAKING = "BAKING";
+    public static final String STATUS_DISPATCHED = "DISPATCHED";
+    public static final String STATUS_DELIVERED = "DELIVERED";
+
+
     // ---------- Orders ----------
     public static final String TABLE_ORDERS = "orders";
     public static final String ORDER_ID = "order_id";
@@ -298,6 +306,59 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(orderId)});
         return rows > 0;
     }
+
+
+    // Get all orders for a specific branch
+    public Cursor getOrdersByBranch(String branch) {
+        if (branch == null) branch = ""; // safety fallback
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM orders WHERE branch = ?", new String[]{branch});
+    }
+
+    public boolean updateOrderStatus(int orderId, String newStatus) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(ORDER_STATUS, newStatus);
+        int rows = db.update(TABLE_ORDERS, cv, ORDER_ID + "=?", new String[]{String.valueOf(orderId)});
+
+        // Optional: if delivered, do something (like logging or notifications)
+        if (newStatus.equals(STATUS_DELIVERED)) {
+            // Order is now part of “history” – no extra table needed
+        }
+
+        return rows > 0;
+    }
+
+    // Fetch active (non-delivered) orders for a branch
+    public Cursor getActiveOrdersByBranch(String branch) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM " + TABLE_ORDERS +
+                        " WHERE " + ORDER_BRANCH + "=? AND " + ORDER_STATUS + "!=? ORDER BY " + ORDER_ID + " DESC",
+                new String[]{branch, STATUS_DELIVERED});
+    }
+
+    // Fetch historical (delivered) orders for a branch
+    public Cursor getDeliveredOrdersByBranch(String branch) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM " + TABLE_ORDERS +
+                        " WHERE " + ORDER_BRANCH + "=? AND " + ORDER_STATUS + "=? ORDER BY " + ORDER_ID + " DESC",
+                new String[]{branch, STATUS_DELIVERED});
+    }
+
+
+
+
+    // -------------------- Order Methods --------------------
+
+    // Mark an order as delivered instead of moving it to a new table
+    public boolean markOrderAsDelivered(long orderId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(ORDER_STATUS, STATUS_DELIVERED);
+        int rows = db.update(TABLE_ORDERS, cv, ORDER_ID + "=?", new String[]{String.valueOf(orderId)});
+        return rows > 0;
+    }
+
 
     // -------------------- Pizza Methods --------------------
     public boolean addPizza(String name, double price, String desc, byte[] image) {
