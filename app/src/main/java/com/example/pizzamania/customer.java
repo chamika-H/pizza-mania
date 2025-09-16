@@ -1,6 +1,7 @@
 package com.example.pizzamania;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,13 +16,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class customer extends AppCompatActivity {
 
-    // Declare all UI components at class level
     private Button btnGoLogin;
     private Button btnAdminLogin;
     private TextSwitcher textSwitcher;
     private ImageView logoImage;
 
-    // 5 Cool intro texts
     private final String[] welcomeTexts = {
             "Get Ready for a Slice of Happiness! 🍕✨",
             "Your Pizza Adventure Starts Here! 🚀🍕",
@@ -34,10 +33,21 @@ public class customer extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Make sure this matches your XML file name
+        // ✅ Check if user is already logged in
+        SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
+        boolean isLoggedIn = prefs.getBoolean("isLoggedIn", false);
+
+        if (isLoggedIn) {
+            // Skip this screen → go to MenuActivity
+            Intent intent = new Intent(customer.this, MenuActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
+        // Otherwise show the intro screen
         setContentView(R.layout.activity_customer);
 
-        // Initialize UI components
         btnGoLogin = findViewById(R.id.btnGoLogin);
         btnAdminLogin = findViewById(R.id.btnAdminLogin);
         textSwitcher = findViewById(R.id.textSwitcher);
@@ -68,7 +78,7 @@ public class customer extends AppCompatActivity {
         };
         handler.post(runnable);
 
-        // User login button click
+        // User login button
         btnGoLogin.setOnClickListener(v -> {
             Intent intent = new Intent(customer.this, LoginActivity.class);
             startActivity(intent);

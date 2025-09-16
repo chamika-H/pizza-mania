@@ -3,6 +3,7 @@ package com.example.pizzamania;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.*;
@@ -18,6 +19,8 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
     private CartAdapter adapter;
     private RecyclerView rv;
 
+    private DatabaseHelper db;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,6 +33,8 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
         tvTotal = findViewById(R.id.tvTotal);
         tvEmpty = findViewById(R.id.tvEmpty);
         branchSpinner = findViewById(R.id.branchSpinner);
+
+        db = new DatabaseHelper(this);
 
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new CartAdapter(this, Cart.getItems(), this);
@@ -47,21 +52,13 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 new String[]{"Colombo", "Galle"}
         );
         branchSpinner.setAdapter(spAdapter);
-
-        int initialPos = "Galle".equals(Cart.getBranch()) ? 1 : 0;
-        branchSpinner.setSelection(initialPos);
+        branchSpinner.setSelection("Galle".equals(Cart.getBranch()) ? 1 : 0);
 
         branchSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String branch = (String) parent.getItemAtPosition(position);
                 Cart.setBranch(branch);
-
-                if ("Colombo".equals(branch)) {
-                    Cart.setDeliveryFee(250);
-                } else {
-                    Cart.setDeliveryFee(300);
-                }
-
+                Cart.setDeliveryFee("Colombo".equals(branch) ? 250 : 300);
                 refreshTotals();
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
@@ -79,15 +76,16 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 Toast.makeText(this, "Cart is empty", Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (Cart.getBranch() == null || Cart.getBranch().isEmpty()) {
-                Toast.makeText(this, "Please select a branch", Toast.LENGTH_SHORT).show();
-                return;
-            }
 
-            SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+            SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
             long userId = prefs.getLong("user_id", -1);
             if (userId == -1) {
                 Toast.makeText(this, "User not logged in!", Toast.LENGTH_SHORT).show();
+                Cart.clear();
+                Intent intent = new Intent(CartActivity.this, LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
                 return;
             }
 
@@ -96,10 +94,16 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
     }
 
     private void saveOrder(long userId) {
-        DatabaseHelper db = new DatabaseHelper(this);
         String time = java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
 
-        long orderId = db.insertOrder(userId, Cart.getBranch(), Cart.getTotal(), time);
+        // Calculate totals BEFORE clearing the cart
+        double subtotal = Cart.getSubtotal();
+        double tax = Cart.getTax();
+        double delivery = Cart.getDeliveryFee();
+        double total = Cart.getTotal();
+        String branch = Cart.getBranch();
+
+        long orderId = db.insertOrder(userId, branch, total, time);
 
         for (CartItem item : Cart.getItems()) {
             StringBuilder desc = new StringBuilder()
@@ -109,33 +113,46 @@ public class CartActivity extends AppCompatActivity implements CartAdapter.CartC
                 desc.append(" | Toppings: ").append(String.join(", ", item.getToppings()));
             }
 
-            // Convert Bitmap to byte[]
-            byte[] imageBlob = bitmapToBytes(item.getPizza().getImage());
+            byte[] imageBlob = bitmapToBytesFromPizza(item.getPizza());
 
-            db.insertOrderItem(
-                    orderId,
-                    item.getPizza().getName(),
-                    desc.toString(),
-                    item.getQuantity(),
-                    item.getLineTotal(),
-                    imageBlob // ✅ pass byte[] now
-            );
+            db.insertOrderItem(orderId, item.getPizza().getName(), desc.toString(),
+                    item.getQuantity(), item.getLineTotal(), imageBlob);
         }
 
+        // Go to PaymentActivity with totals passed
+        Intent it = new Intent(CartActivity.this, PaymentActivity.class);
+        it.putExtra("order_id", orderId);
+        it.putExtra("subtotal", subtotal);
+        it.putExtra("tax", tax);
+        it.putExtra("delivery", delivery);
+        it.putExtra("total", total);
+        it.putExtra("branch", branch);
+
+        // Clear cart AFTER sending intent
         Cart.clear();
 
-        Intent it = new Intent(CartActivity.this, TrackingActivity.class);
-        it.putExtra("order_id", orderId);
         startActivity(it);
         finish();
     }
 
+    private byte[] bitmapToBytesFromPizza(Pizza pizza) {
+        if (pizza == null) return null;
 
-    private byte[] bitmapToBytes(Bitmap bitmap) {
-        if (bitmap == null) return null;
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
-        return stream.toByteArray();
+        try {
+            if (pizza.getDbImage() != null && pizza.getDbImage().length > 0) {
+                return pizza.getDbImage();
+            } else if (pizza.getImageResId() != 0) {
+                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), pizza.getImageResId());
+                ByteArrayOutputStream stream = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+                return stream.toByteArray();
+            } else {
+                return null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     private void refreshTotals() {

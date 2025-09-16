@@ -53,5 +53,7 @@
             android:layout_height="wrap_content"
             android:text="Buy"
             android:layout_marginTop="8dp"/>
+
+
     </LinearLayout>
 </androidx.cardview.widget.CardView>

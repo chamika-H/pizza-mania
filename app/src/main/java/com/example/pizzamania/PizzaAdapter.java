@@ -3,6 +3,7 @@ package com.example.pizzamania;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,23 +21,24 @@ public class PizzaAdapter extends RecyclerView.Adapter<PizzaAdapter.ViewHolder> 
 
     private Context context;
     private ArrayList<Pizza> pizzaList;
-    private ArrayList<Pizza> originalList; // backup for filtering
-    private DatabaseHelper databaseHelper;
-
-    // Listener for Buy button
+    private ArrayList<Pizza> originalList; // for filter reset
+    private DatabaseHelper dbHelper;
+    private boolean isAdmin; // true = admin, false = customer
     private OnBuyClickListener onBuyClickListener;
 
-    public PizzaAdapter(Context context, ArrayList<Pizza> pizzaList, DatabaseHelper databaseHelper) {
+    public PizzaAdapter(Context context, ArrayList<Pizza> pizzaList, DatabaseHelper dbHelper, boolean isAdmin) {
         this.context = context;
         this.pizzaList = pizzaList;
-        this.databaseHelper = databaseHelper;
-        this.originalList = new ArrayList<>(pizzaList);
+        this.originalList = new ArrayList<>(pizzaList); // keep original for filter
+        this.dbHelper = dbHelper;
+        this.isAdmin = isAdmin;
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_pizza, parent, false);
+        int layoutId = isAdmin ? R.layout.pizza_item_admin : R.layout.item_pizza;
+        View view = LayoutInflater.from(context).inflate(layoutId, parent, false);
         return new ViewHolder(view);
     }
 
@@ -45,47 +47,41 @@ public class PizzaAdapter extends RecyclerView.Adapter<PizzaAdapter.ViewHolder> 
         Pizza pizza = pizzaList.get(position);
 
         holder.tvName.setText(pizza.getName());
-        holder.tvPrice.setText("LKR " + pizza.getPrice());
+        holder.tvPrice.setText("Rs. " + String.format("%.2f", pizza.getPrice()));
         holder.tvDesc.setText(pizza.getDescription());
 
-        // Show DB image if available, else fallback placeholder
-        Bitmap bitmap = pizza.getImage();
-        if (bitmap != null) {
+        // Load image: dbImage > imageResId > imageUrl
+        if (pizza.getDbImage() != null && pizza.getDbImage().length > 0) {
+            Bitmap bitmap = BitmapFactory.decodeByteArray(pizza.getDbImage(), 0, pizza.getDbImage().length);
             holder.ivPizza.setImageBitmap(bitmap);
+        } else if (pizza.getImageResId() != 0) {
+            holder.ivPizza.setImageResource(pizza.getImageResId());
+        } else if (pizza.getImageUrl() != null) {
+            // Optional: load from URL with Glide/Picasso
         } else {
             holder.ivPizza.setImageResource(R.drawable.pizza_placeholder);
         }
 
-        // Delete Pizza
-        holder.btnDelete.setOnClickListener(v -> {
-            if (databaseHelper.deletePizza(pizza.getId())) {
+        if (isAdmin) {
+            // Admin: show Edit/Delete buttons
+            holder.btnEdit.setOnClickListener(v -> {
+                Intent intent = new Intent(context, EditPizzaActivity.class);
+                intent.putExtra("pizza_id", pizza.getId());
+                context.startActivity(intent);
+            });
+
+            holder.btnDelete.setOnClickListener(v -> {
+                dbHelper.deletePizza(pizza.getId());
                 pizzaList.remove(position);
-                originalList.remove(pizza);
                 notifyItemRemoved(position);
-                notifyItemRangeChanged(position, pizzaList.size());
-                Toast.makeText(context, "Pizza deleted!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(context, "Delete failed!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "Deleted " + pizza.getName(), Toast.LENGTH_SHORT).show();
+            });
+
+        } else {
+            // Customer: show Buy button
+            if (onBuyClickListener != null && holder.btnBuy != null) {
+                holder.btnBuy.setOnClickListener(v -> onBuyClickListener.onBuyClick(position));
             }
-        });
-
-        // Edit Pizza
-        holder.btnEdit.setOnClickListener(v -> {
-            Intent intent = new Intent(context, EditPizzaActivity.class);
-            intent.putExtra("pizzaId", pizza.getId());
-            context.startActivity(intent);
-        });
-
-        // Click → PizzaDetailsActivity
-        holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, PizzaDetailsActivity.class);
-            intent.putExtra("selectedPizza", pizza); // pass whole object
-            context.startActivity(intent);
-        });
-
-        // Optional Buy button listener
-        if (onBuyClickListener != null) {
-            holder.btnBuy.setOnClickListener(v -> onBuyClickListener.onBuyClick(position));
         }
     }
 
@@ -94,24 +90,12 @@ public class PizzaAdapter extends RecyclerView.Adapter<PizzaAdapter.ViewHolder> 
         return pizzaList.size();
     }
 
-    // ------------------- Filter -------------------
-    public void filter(String query) {
-        query = query.toLowerCase().trim();
-        pizzaList.clear();
-        if (query.isEmpty()) {
-            pizzaList.addAll(originalList);
-        } else {
-            for (Pizza p : originalList) {
-                if (p.getName().toLowerCase().contains(query) ||
-                        p.getDescription().toLowerCase().contains(query)) {
-                    pizzaList.add(p);
-                }
-            }
-        }
-        notifyDataSetChanged();
+    // Get pizza at position
+    public Pizza getItem(int position) {
+        return pizzaList.get(position);
     }
 
-    // Refresh list
+    // Update list
     public void updateList(ArrayList<Pizza> newList) {
         pizzaList.clear();
         pizzaList.addAll(newList);
@@ -120,12 +104,25 @@ public class PizzaAdapter extends RecyclerView.Adapter<PizzaAdapter.ViewHolder> 
         notifyDataSetChanged();
     }
 
-    // Get pizza at position
-    public Pizza getItem(int position) {
-        return pizzaList.get(position);
+    // Filter by name or description
+    public void filter(String query) {
+        query = query.toLowerCase().trim();
+        pizzaList.clear();
+        if (query.isEmpty()) {
+            pizzaList.addAll(originalList);
+        } else {
+            for (Pizza p : originalList) {
+                String name = p.getName() != null ? p.getName().toLowerCase() : "";
+                String desc = p.getDescription() != null ? p.getDescription().toLowerCase() : "";
+                if (name.contains(query) || desc.contains(query)) {
+                    pizzaList.add(p);
+                }
+            }
+        }
+        notifyDataSetChanged();
     }
 
-    // ------------------- Buy Click Listener -------------------
+    // Buy click listener
     public interface OnBuyClickListener {
         void onBuyClick(int position);
     }
@@ -134,11 +131,11 @@ public class PizzaAdapter extends RecyclerView.Adapter<PizzaAdapter.ViewHolder> 
         this.onBuyClickListener = listener;
     }
 
-    // ------------------- ViewHolder -------------------
+    // ViewHolder
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvName, tvPrice, tvDesc;
         ImageView ivPizza;
-        Button btnEdit, btnDelete, btnBuy;
+        Button btnBuy, btnEdit, btnDelete;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -146,9 +143,11 @@ public class PizzaAdapter extends RecyclerView.Adapter<PizzaAdapter.ViewHolder> 
             tvPrice = itemView.findViewById(R.id.tvPrice);
             tvDesc = itemView.findViewById(R.id.tvDesc);
             ivPizza = itemView.findViewById(R.id.ivPizza);
+
+            // Buttons may not exist in all layouts
+            btnBuy = itemView.findViewById(R.id.btnBuy);
             btnEdit = itemView.findViewById(R.id.btnEdit);
             btnDelete = itemView.findViewById(R.id.btnDelete);
-            btnBuy = itemView.findViewById(R.id.btnBuy); // make sure your item_pizza.xml has this button
         }
     }
 }

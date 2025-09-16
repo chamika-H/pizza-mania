@@ -78,15 +78,27 @@
                 android:visibility="gone"
                 android:layout_marginEnd="-4dp"
                 android:layout_marginTop="-4dp" />
-
         </RelativeLayout>
 
         <!-- Pizza List -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewPizzas"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:padding="4dp" />
+
+        <!-- Bottom Navigation -->
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNavigation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@android:color/white"
+            app:itemIconTint="@color/orange"
+            app:itemTextColor="@color/orange"
+            app:menu="@menu/bottom_nav_menu" />
+
 
     </LinearLayout>
 

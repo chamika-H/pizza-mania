@@ -2,6 +2,7 @@ package com.example.pizzamania;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,36 +49,55 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         h.qty.setText(String.valueOf(it.getQuantity()));
         h.price.setText(String.format("%.2f", it.getLineTotal()));
 
-        // ✅ Show Bitmap image
-        Bitmap bitmap = it.getPizza().getImage();
-        if (bitmap != null) {
+        // ✅ Load image (handle database pizza or default drawable)
+        if (it.getPizza().getDbImage() != null && it.getPizza().getDbImage().length > 0) {
+            Bitmap bitmap = BitmapFactory.decodeByteArray(it.getPizza().getDbImage(), 0, it.getPizza().getDbImage().length);
             h.image.setImageBitmap(bitmap);
         } else {
-            h.image.setImageResource(R.drawable.pizza_placeholder); // fallback
+            int imageResId = it.getPizza().getImageResId();
+            h.image.setImageResource(imageResId != 0 ? imageResId : R.drawable.pizza_placeholder);
         }
 
+        // Plus button
         h.btnPlus.setOnClickListener(v -> {
-            it.setQuantity(it.getQuantity() + 1);
-            notifyItemChanged(h.getAdapterPosition());
+            int index = h.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION) return;
+
+            CartItem current = items.get(index);
+            current.setQuantity(current.getQuantity() + 1);
+            notifyItemChanged(index);
             if (listener != null) listener.onCartChanged();
         });
 
+        // Minus button
         h.btnMinus.setOnClickListener(v -> {
-            if (it.getQuantity() > 1) {
-                it.setQuantity(it.getQuantity() - 1);
-                notifyItemChanged(h.getAdapterPosition());
+            int index = h.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION || index >= items.size()) return;
+
+            CartItem current = items.get(index);
+            if (current.getQuantity() > 1) {
+                current.setQuantity(current.getQuantity() - 1);
+                notifyItemChanged(index);
             } else {
-                int index = h.getAdapterPosition();
-                Cart.removeAt(index);
-                notifyItemRemoved(index);
+                if (index >= 0 && index < items.size()) {
+                    Cart.removeAt(index);
+                    items.remove(index);
+                    notifyItemRemoved(index);
+                }
             }
             if (listener != null) listener.onCartChanged();
         });
 
+        // Remove button
         h.btnRemove.setOnClickListener(v -> {
             int index = h.getAdapterPosition();
-            Cart.removeAt(index);
-            notifyItemRemoved(index);
+            if (index == RecyclerView.NO_POSITION || index >= items.size()) return;
+
+            if (index >= 0 && index < items.size()) {
+                Cart.removeAt(index);
+                items.remove(index);
+                notifyItemRemoved(index);
+            }
             if (listener != null) listener.onCartChanged();
         });
     }

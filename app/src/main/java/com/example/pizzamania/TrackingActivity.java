@@ -1,7 +1,6 @@
 package com.example.pizzamania;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
+import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -9,36 +8,19 @@ import android.os.Bundle;
 import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.maps.*;
 import com.google.android.gms.maps.model.*;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class TrackingActivity extends AppCompatActivity implements OnMapReadyCallback {
-
-    public static final String STATUS_PLACED = "PLACED";
-    public static final String STATUS_BAKING = "BAKING";
-    public static final String STATUS_DISPATCHED = "DISPATCHED";
-    public static final String STATUS_DELIVERED = "DELIVERED";
-
-    private static final int LOCATION_PERMISSION_REQUEST = 1001;
 
     private long orderId;
     private DatabaseHelper db;
 
     private TextView tvOrderHeader, tvOrderTotal, tvOrderTime, tvBranch;
+    private TextView tvCustomerName, tvCustomerAddress, tvCustomerPhone; // new fields
     private LinearLayout itemsContainer;
-    private TextView stepPlaced, stepBaking, stepDispatched, stepDelivered;
-    private Button btnNextStep;
-
-    private String branch;
-    private String status;
-    private double total;
-    private String time;
+    private Button btnViewOrder;
 
     private GoogleMap map;
 
@@ -54,15 +36,13 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
         tvOrderTotal = findViewById(R.id.tvOrderTotal);
         tvOrderTime = findViewById(R.id.tvOrderTime);
         tvBranch = findViewById(R.id.tvBranch);
+        tvCustomerName = findViewById(R.id.tvCustomerName);       // new
+        tvCustomerAddress = findViewById(R.id.tvCustomerAddress); // new
+        tvCustomerPhone = findViewById(R.id.tvCustomerPhone);     // new
         itemsContainer = findViewById(R.id.itemsContainer);
+        btnViewOrder = findViewById(R.id.btnViewOrder);
 
-        stepPlaced = findViewById(R.id.stepPlaced);
-        stepBaking = findViewById(R.id.stepBaking);
-        stepDispatched = findViewById(R.id.stepDispatched);
-        stepDelivered = findViewById(R.id.stepDelivered);
-        btnNextStep = findViewById(R.id.btnNextStep);
-
-        // Map setup
+        // Setup Google Map
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.map);
         if (mapFragment != null) {
@@ -71,34 +51,21 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
 
         loadOrder();
         loadItems();
-        renderStepper();
+        loadCustomerDetails(); // new
+        updateMapMarker();
 
-        btnNextStep.setOnClickListener(v -> {
-            String next = nextStatus(status);
-            if (next.equals(status)) {
-                Toast.makeText(this, "Order already delivered 🎉", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            boolean ok = db.updateOrderStatus(orderId, next);
-            if (ok) {
-                status = next;
-                renderStepper();
-                Toast.makeText(this, "Updated to " + status, Toast.LENGTH_SHORT).show();
-                updateMapMarker();
-            } else {
-                Toast.makeText(this, "Failed to update status", Toast.LENGTH_SHORT).show();
-            }
+        btnViewOrder.setOnClickListener(v -> {
+            Intent intent = new Intent(TrackingActivity.this, HistoryActivity.class);
+            startActivity(intent);
         });
     }
 
     private void loadOrder() {
         Cursor c = db.getOrder(orderId);
         if (c.moveToFirst()) {
-            branch = c.getString(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_BRANCH));
-            total = c.getDouble(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_TOTAL));
-            time = c.getString(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_TIME));
-            int idxStatus = c.getColumnIndex(DatabaseHelper.ORDER_STATUS);
-            status = (idxStatus >= 0) ? c.getString(idxStatus) : STATUS_PLACED;
+            String branch = c.getString(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_BRANCH));
+            double total = c.getDouble(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_TOTAL));
+            String time = c.getString(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_TIME));
 
             tvOrderHeader.setText("Order #" + orderId);
             tvOrderTotal.setText(String.format("Total: Rs. %.2f", total));
@@ -156,63 +123,30 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
         items.close();
     }
 
-    private void renderStepper() {
-        setStepState(stepPlaced, isReached(STATUS_PLACED));
-        setStepState(stepBaking, isReached(STATUS_BAKING));
-        setStepState(stepDispatched, isReached(STATUS_DISPATCHED));
-        setStepState(stepDelivered, isReached(STATUS_DELIVERED));
-
-        btnNextStep.setText(nextStatus(status).equals(status) ? "Completed" : "Advance Status");
+    // ----------------- Load customer info -----------------
+    private void loadCustomerDetails() {
+        Cursor c = db.getOrder(orderId);
+        if (c.moveToFirst()) {
+            long userId = c.getLong(c.getColumnIndexOrThrow(DatabaseHelper.ORDER_USER_ID));
+            User user = db.getUserById(userId);
+            if (user != null) {
+                tvCustomerName.setText("Name: " + user.getUsername());
+                tvCustomerAddress.setText("Address: " + user.getAddress());
+                tvCustomerPhone.setText("Phone: " + user.getPhone());
+            }
+        }
+        c.close();
     }
 
-    private boolean isReached(String step) {
-        List<String> order = stepOrder();
-        return order.indexOf(status) >= order.indexOf(step);
-    }
-
-    private String nextStatus(String current) {
-        List<String> order = stepOrder();
-        int i = order.indexOf(current);
-        if (i < 0 || i == order.size() - 1) return current;
-        return order.get(i + 1);
-    }
-
-    private List<String> stepOrder() {
-        ArrayList<String> list = new ArrayList<>();
-        list.add(STATUS_PLACED);
-        list.add(STATUS_BAKING);
-        list.add(STATUS_DISPATCHED);
-        list.add(STATUS_DELIVERED);
-        return list;
-    }
-
-    private void setStepState(TextView tv, boolean reached) {
-        tv.setAlpha(reached ? 1f : 0.4f);
-        tv.setCompoundDrawablesWithIntrinsicBounds(
-                reached ? android.R.drawable.checkbox_on_background : android.R.drawable.checkbox_off_background,
-                0, 0, 0
-        );
-    }
-
-    // Map callback
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
         map = googleMap;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                        != PackageManager.PERMISSION_GRANTED) {
-
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
-                    LOCATION_PERMISSION_REQUEST);
-        } else {
-            updateMapMarker();
-        }
+        updateMapMarker();
     }
 
     private void updateMapMarker() {
-        if (map == null || branch == null) return;
+        if (map == null || tvBranch.getText() == null) return;
+        String branch = tvBranch.getText().toString().replace("Branch: ", "");
         LatLng pos = branchLatLng(branch);
         map.clear();
         map.addMarker(new MarkerOptions().position(pos).title(branch + " Branch"));
@@ -223,17 +157,5 @@ public class TrackingActivity extends AppCompatActivity implements OnMapReadyCal
         if ("Colombo".equalsIgnoreCase(b)) return new LatLng(6.9271, 79.8612);
         if ("Galle".equalsIgnoreCase(b)) return new LatLng(6.0535, 80.2210);
         return new LatLng(7.8731, 80.7718); // fallback center of Sri Lanka
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == LOCATION_PERMISSION_REQUEST) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                updateMapMarker();
-            } else {
-                Toast.makeText(this, "Location permission denied, map may not work correctly", Toast.LENGTH_SHORT).show();
-            }
-        }
     }
 }

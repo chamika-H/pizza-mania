@@ -1,79 +1,74 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
-    android:padding="12dp"
-    android:background="@drawable/rounded_background"
-    android:elevation="6dp"
-    android:layout_margin="8dp"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical">
+    android:layout_margin="8dp"
+    card_view:cardCornerRadius="12dp"
+    card_view:cardElevation="4dp"
+    android:foreground="?android:attr/selectableItemBackground">
 
-    <!-- Pizza Image -->
-    <ImageView
-        android:id="@+id/ivPizza"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:scaleType="centerCrop"
-        android:adjustViewBounds="true"
-        android:background="#DDDDDD"
-        android:layout_marginEnd="12dp" />
-
-    <!-- Pizza Details -->
     <LinearLayout
         android:orientation="vertical"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content">
+        android:padding="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal">
 
+        <!-- Pizza Image -->
+        <ImageView
+            android:id="@+id/ivPizza"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:scaleType="centerCrop"
+            android:adjustViewBounds="true"
+            android:background="@drawable/rounded_background"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Pizza Name -->
         <TextView
             android:id="@+id/tvName"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:textColor="#212121"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textColor="#212121"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:gravity="center" />
 
+        <!-- Price -->
         <TextView
             android:id="@+id/tvPrice"
-            android:textSize="16sp"
-            android:textColor="#6200EE"
-            android:layout_marginTop="4dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="#E91E63"
+            android:textStyle="bold"
+            android:layout_marginTop="2dp"
+            android:gravity="center" />
 
+        <!-- Description -->
         <TextView
             android:id="@+id/tvDesc"
-            android:textSize="14sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
             android:textColor="#757575"
             android:ellipsize="end"
             android:maxLines="2"
-            android:layout_marginTop="4dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
+            android:gravity="center"
+            android:layout_marginTop="4dp" />
 
-    <!-- Action Buttons -->
-    <LinearLayout
-        android:orientation="vertical"
-        android:gravity="center"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent">
-
+        <!-- Buy Button -->
         <Button
-            android:id="@+id/btnEdit"
-            android:text="Edit"
-            android:backgroundTint="#4CAF50"
+            android:id="@+id/btnBuy"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:text="Buy"
+            android:textStyle="bold"
             android:textColor="#FFFFFF"
-            android:layout_width="80dp"
-            android:layout_height="40dp"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/btnDelete"
-            android:text="Delete"
-            android:backgroundTint="#F44336"
-            android:textColor="#FFFFFF"
-            android:layout_width="80dp"
-            android:layout_height="40dp" />
+            android:backgroundTint="#FF9800"
+            android:layout_marginTop="8dp"
+            android:elevation="2dp" />
     </LinearLayout>
-</LinearLayout>
+</androidx.cardview.widget.CardView>

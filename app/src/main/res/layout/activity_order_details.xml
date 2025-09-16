@@ -1,5 +1,4 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
     android:orientation="vertical"
     android:padding="16dp"
     android:layout_width="match_parent"
@@ -9,10 +8,12 @@
         android:id="@+id/tvNoItems"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No items in this order"
+        android:text="No items found"
         android:textSize="18sp"
         android:gravity="center"
-        android:visibility="gone"/>
+        android:textColor="#888888"
+        android:visibility="gone"
+        android:paddingTop="20dp"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvOrderItems"

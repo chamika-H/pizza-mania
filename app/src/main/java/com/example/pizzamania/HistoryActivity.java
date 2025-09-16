@@ -16,8 +16,6 @@ public class HistoryActivity extends AppCompatActivity {
     private RecyclerView rvOrders;
     private TextView tvNoOrders;
     private DatabaseHelper db;
-    private OrderAdapter adapter;
-    private Cursor cursor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,24 +28,26 @@ public class HistoryActivity extends AppCompatActivity {
 
         db = new DatabaseHelper(this);
 
-        // Get logged-in user ID
-        SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+        // Get logged-in user ID from the correct SharedPreferences
+        SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
         long userId = prefs.getLong("user_id", -1);
 
         if (userId == -1) {
+            // User not logged in
             showEmptyState();
             return;
         }
 
-        // Get orders for this user
-        cursor = db.getOrdersByUser(userId);
+        // Fetch orders for the currently logged-in user
+        Cursor cursor = db.getOrdersByUser(userId);
 
         if (cursor != null && cursor.getCount() > 0) {
-            adapter = new OrderAdapter(cursor, orderId -> {
+            OrderAdapter adapter = new OrderAdapter(cursor, orderId -> {
                 Intent intent = new Intent(HistoryActivity.this, OrderDetailsActivity.class);
                 intent.putExtra("order_id", orderId);
                 startActivity(intent);
             });
+
             rvOrders.setAdapter(adapter);
             tvNoOrders.setVisibility(View.GONE);
             rvOrders.setVisibility(View.VISIBLE);
@@ -64,7 +64,6 @@ public class HistoryActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (adapter != null) adapter.closeCursor(); // Close cursor to avoid memory leaks
         if (db != null) db.close();
     }
 }
