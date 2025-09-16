@@ -305,6 +305,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
 
+    public Cursor getOrdersWithUserDetails() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT o.order_id, o.branch, o.total, o.time, o.status, o.user_id, " +
+                "u.username AS customer_name, u.address AS customer_address, u.phone AS customer_phone " +
+                "FROM orders o " +
+                "JOIN users u ON o.user_id = u.id " +
+                "ORDER BY o.order_id DESC";  // 👈 newest first
+        return db.rawQuery(query, null);
+    }
+
+
+
 
     public Cursor getOrder(long orderId) {
         SQLiteDatabase db = this.getReadableDatabase();

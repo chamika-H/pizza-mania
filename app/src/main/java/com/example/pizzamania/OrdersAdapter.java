@@ -41,6 +41,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
 
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
         TextView tvOrderId, tvBranch, tvTotal, tvStatus;
+        TextView tvCustomerName, tvCustomerAddress, tvCustomerPhone;
 
         public OrderViewHolder(View itemView) {
             super(itemView);
@@ -48,6 +49,11 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
             tvBranch = itemView.findViewById(R.id.tvBranch);
             tvTotal = itemView.findViewById(R.id.tvTotal);
             tvStatus = itemView.findViewById(R.id.tvStatus);
+
+            // new fields
+            tvCustomerName = itemView.findViewById(R.id.tvCustomerName);
+            tvCustomerAddress = itemView.findViewById(R.id.tvCustomerAddress);
+            tvCustomerPhone = itemView.findViewById(R.id.tvCustomerPhone);
         }
 
         public void bind(final Order order, final OnOrderClickListener listener) {
@@ -55,6 +61,11 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.OrderViewH
             tvBranch.setText(order.getBranch());
             tvTotal.setText("LKR " + order.getTotal());
             tvStatus.setText(order.getStatus());
+
+            // bind new fields
+            tvCustomerName.setText("Name: " + (order.getCustomerName() != null ? order.getCustomerName() : "N/A"));
+            tvCustomerAddress.setText("Address: " + (order.getCustomerAddress() != null ? order.getCustomerAddress() : "N/A"));
+            tvCustomerPhone.setText("Phone: " + (order.getCustomerPhone() != null ? order.getCustomerPhone() : "N/A"));
 
             itemView.setOnClickListener(v -> listener.onOrderClick(order));
         }
