@@ -15,6 +15,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
         <activity
+            android:name=".AdminOrderDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminHistoryActivity"
+            android:exported="false" />
+        <activity
             android:name=".ViewProfileActivity"
             android:exported="false" />
         <activity
@@ -83,8 +89,6 @@
         <activity
             android:name=".EditPizzaActivity"
             android:exported="true" />
-
-
     </application>
 
 </manifest>

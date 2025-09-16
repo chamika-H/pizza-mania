@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- No Orders Text -->
     <TextView
         android:id="@+id/tvNoOrders"
         android:layout_width="match_parent"
@@ -17,11 +18,14 @@
         android:visibility="gone"
         android:paddingTop="20dp"/>
 
+    <!-- Orders List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvOrders"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingTop="8dp"
-        android:paddingBottom="8dp"/>
+        android:paddingBottom="8dp"
+        android:scrollbars="vertical"/>
+
 </LinearLayout>

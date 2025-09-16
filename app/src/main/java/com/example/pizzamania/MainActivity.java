@@ -35,7 +35,7 @@ public class MainActivity extends AppCompatActivity {
 
         // View Customer Orders button
         btnCustomerOrders.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, CustomerOrdersActivity.class))
+                startActivity(new Intent(MainActivity.this, AdminHistoryActivity.class))
         );
 
         // Logout button → go to AdminLoginActivity

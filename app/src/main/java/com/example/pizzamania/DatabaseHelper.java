@@ -238,10 +238,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rows > 0;
     }
 
+
+
     // -------------------- Orders Methods --------------------
     public long insertOrder(long userId, String branch, double total, String time) {
         return insertOrderWithStatus(userId, branch, total, time, "PLACED");
     }
+
+    // -------------------- Orders Methods --------------------
+// Get all orders for a specific branch (admin)
+    public Cursor getOrdersByBranch(String branch) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery(
+                "SELECT * FROM " + TABLE_ORDERS + " WHERE " + ORDER_BRANCH + "=? ORDER BY " + ORDER_ID + " DESC",
+                new String[]{branch}
+        );
+    }
+
+
+
+
 
     public long insertOrderWithStatus(long userId, String branch, double total, String time, String status) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -294,10 +310,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put(ORDER_STATUS, status);
-        int rows = db.update(TABLE_ORDERS, cv, ORDER_ID + "=?",
-                new String[]{String.valueOf(orderId)});
+        int rows = db.update(TABLE_ORDERS, cv, ORDER_ID + " = ?", new String[]{String.valueOf(orderId)});
         return rows > 0;
     }
+
+
+
+
 
     // -------------------- Pizza Methods --------------------
     public boolean addPizza(String name, double price, String desc, byte[] image) {
