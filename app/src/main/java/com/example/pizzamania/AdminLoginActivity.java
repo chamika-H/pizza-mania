@@ -2,9 +2,11 @@ package com.example.pizzamania;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -13,8 +15,10 @@ import androidx.appcompat.app.AppCompatActivity;
 public class AdminLoginActivity extends AppCompatActivity {
 
     EditText etUsername, etPassword;
+    ImageView ivTogglePassword;
     Spinner spLocation;
     Button btnLogin;
+    private boolean isPasswordVisible = false;
 
     // Two allowed admins
     private final String ADMIN1_USER = "colombo";
@@ -30,8 +34,23 @@ public class AdminLoginActivity extends AppCompatActivity {
 
         etUsername = findViewById(R.id.etUsername);
         etPassword = findViewById(R.id.etPassword);
+        ivTogglePassword = findViewById(R.id.ivTogglePassword);
         spLocation = findViewById(R.id.spLocation);
         btnLogin = findViewById(R.id.btnLogin);
+
+        // Password eye toggle
+        ivTogglePassword.setOnClickListener(v -> {
+            if (isPasswordVisible) {
+                etPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                ivTogglePassword.setImageResource(R.drawable.ic_eye);
+                isPasswordVisible = false;
+            } else {
+                etPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                ivTogglePassword.setImageResource(R.drawable.ic_eye_off);
+                isPasswordVisible = true;
+            }
+            etPassword.setSelection(etPassword.length()); // keep cursor at end
+        });
 
         // Dropdown locations
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
@@ -40,6 +59,7 @@ public class AdminLoginActivity extends AppCompatActivity {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spLocation.setAdapter(adapter);
 
+        // Login button
         btnLogin.setOnClickListener(v -> {
             String user = etUsername.getText().toString().trim();
             String pass = etPassword.getText().toString().trim();
@@ -68,6 +88,6 @@ public class AdminLoginActivity extends AppCompatActivity {
     private void navigateToMain() {
         Intent intent = new Intent(AdminLoginActivity.this, MainActivity.class);
         startActivity(intent);
-        finish(); // close login screen so user can't go back
+        finish();
     }
 }

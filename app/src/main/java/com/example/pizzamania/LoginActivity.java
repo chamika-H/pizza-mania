@@ -3,8 +3,10 @@ package com.example.pizzamania;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.InputType;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -13,9 +15,11 @@ import androidx.appcompat.app.AppCompatActivity;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etLoginUser, etLoginPass;
+    private ImageView ivTogglePassword;
     private Button btnLogin;
     private TextView tvRegister;
     private DatabaseHelper db;
+    private boolean isPasswordVisible = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,9 +29,8 @@ public class LoginActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
         boolean isLoggedIn = prefs.getBoolean("isLoggedIn", false);
         if (isLoggedIn) {
-            Intent intent = new Intent(this, MenuActivity.class);
-            startActivity(intent);
-            finish(); // skip login
+            startActivity(new Intent(this, MenuActivity.class));
+            finish();
             return;
         }
 
@@ -37,13 +40,27 @@ public class LoginActivity extends AppCompatActivity {
 
         etLoginUser = findViewById(R.id.etLoginUser);
         etLoginPass = findViewById(R.id.etLoginPass);
+        ivTogglePassword = findViewById(R.id.ivTogglePassword);
         btnLogin = findViewById(R.id.btnLogin);
         tvRegister = findViewById(R.id.tvRegister);
 
+        // Toggle password visibility
+        ivTogglePassword.setOnClickListener(v -> {
+            if (isPasswordVisible) {
+                etLoginPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                ivTogglePassword.setImageResource(R.drawable.ic_eye);
+                isPasswordVisible = false;
+            } else {
+                etLoginPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                ivTogglePassword.setImageResource(R.drawable.ic_eye_off);
+                isPasswordVisible = true;
+            }
+            etLoginPass.setSelection(etLoginPass.length()); // keep cursor at end
+        });
 
         // Login button click
         btnLogin.setOnClickListener(v -> {
-            String identifier = etLoginUser.getText().toString().trim(); // can be email or username
+            String identifier = etLoginUser.getText().toString().trim(); // username or email
             String password = etLoginPass.getText().toString().trim();
 
             if (identifier.isEmpty() || password.isEmpty()) {
@@ -67,12 +84,7 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
 
-
-
         // Register link click
-        tvRegister.setOnClickListener(v -> {
-            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
-            startActivity(intent);
-        });
+        tvRegister.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
     }
 }
