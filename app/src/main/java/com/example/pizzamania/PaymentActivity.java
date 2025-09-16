@@ -19,11 +19,14 @@ public class PaymentActivity extends AppCompatActivity {
     private EditText etCardNumber, etExpiry, etCvv;
     private Button btnConfirm;
     private long userId;
+    private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_payment);
+
+        dbHelper = new DatabaseHelper(this);
 
         paymentMethods = findViewById(R.id.paymentMethods);
         cardDetailsLayout = findViewById(R.id.cardDetailsLayout);
@@ -32,10 +35,17 @@ public class PaymentActivity extends AppCompatActivity {
         etCvv = findViewById(R.id.etCvv);
         btnConfirm = findViewById(R.id.btnConfirm);
 
-        SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+        // ✅ Get the correct userId from shared preferences
+        SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
         userId = prefs.getLong("user_id", -1);
 
-        // ✅ Get totals and branch from intent
+        if (userId == -1) {
+            Toast.makeText(this, "Error: User not logged in", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        // Get totals and branch from intent
         double subtotal = getIntent().getDoubleExtra("subtotal", 0);
         double tax = getIntent().getDoubleExtra("tax", 0);
         double delivery = getIntent().getDoubleExtra("delivery", 0);
@@ -71,11 +81,21 @@ public class PaymentActivity extends AppCompatActivity {
 
     private void showReceipt(long orderId, String paymentMethod, String branch,
                              double subtotal, double tax, double delivery, double total) {
+
+        // Get current user info
+        User user = dbHelper.getUserById(userId);
+        String name = (user != null && user.getUsername() != null) ? user.getUsername() : "N/A";
+        String address = (user != null && user.getAddress() != null) ? user.getAddress() : "N/A";
+        String phone = (user != null && user.getPhone() != null) ? user.getPhone() : "N/A";
+
         String time = java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());
 
         String receipt = "ORDER RECEIPT\n\n"
                 + "Order ID: " + orderId + "\n"
                 + "Branch: " + branch + "\n"
+                + "Customer: " + name + "\n"
+                + "Address: " + address + "\n"
+                + "Phone: " + phone + "\n"
                 + "Date: " + time + "\n"
                 + "Payment: " + paymentMethod + "\n\n"
                 + "Subtotal: Rs. " + String.format("%.2f", subtotal) + "\n"

@@ -15,6 +15,29 @@
         android:textSize="16sp" />
 
     <TextView
+        android:id="@+id/tvCustomerName"
+        android:text="Name: N/A"
+        android:textStyle="bold"
+        android:textColor="#333"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvCustomerAddress"
+        android:text="Address: N/A"
+        android:textColor="#555"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tvCustomerPhone"
+        android:text="Phone: N/A"
+        android:textColor="#555"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+
+    <TextView
         android:id="@+id/tvBranch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -17,6 +17,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationView;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
 
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
+    private BottomNavigationView bottomNavigation;
     private PizzaAdapter adapter;
     private TextView cartBadge;
     private DatabaseHelper dbHelper;
@@ -37,6 +39,8 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
 
         drawerLayout = findViewById(R.id.drawerLayout);
         navigationView = findViewById(R.id.navigationView);
+        bottomNavigation = findViewById(R.id.bottomNavigation);
+
         ImageButton menuButton = findViewById(R.id.menuButton);
         ImageButton cartButton = findViewById(R.id.cartButton);
         RecyclerView rv = findViewById(R.id.recyclerViewPizzas);
@@ -45,15 +49,12 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
 
         dbHelper = new DatabaseHelper(this);
 
+        // Drawer
         menuButton.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
-        cartButton.setOnClickListener(v -> startActivity(new Intent(MenuActivity.this, CartActivity.class)));
 
         navigationView.setNavigationItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_profile) startActivity(new Intent(this, ViewProfileActivity.class));
-            else if (id == R.id.nav_history) startActivity(new Intent(this, HistoryActivity.class));
-            else if (id == R.id.nav_settings) startActivity(new Intent(this, SettingsActivity.class));
-            else if (id == R.id.nav_logout) {
+            if (id == R.id.nav_logout) {
                 Cart.clear();
                 SharedPreferences prefs = getSharedPreferences("PizzaManiaPrefs", MODE_PRIVATE);
                 prefs.edit().clear().apply();
@@ -66,6 +67,21 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
             return true;
         });
 
+        // Bottom Navigation
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_profile) {
+                startActivity(new Intent(MenuActivity.this, ViewProfileActivity.class));
+            } else if (id == R.id.nav_orders) {
+                startActivity(new Intent(MenuActivity.this, HistoryActivity.class));
+            }
+            return true;
+        });
+
+        // Cart
+        cartButton.setOnClickListener(v -> startActivity(new Intent(MenuActivity.this, CartActivity.class)));
+
+        // Load Pizzas
         List<Pizza> data = loadPizzasFromDB();
         if (data.isEmpty()) {
             insertDefaultPizzas();
@@ -76,22 +92,19 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
         rv.setLayoutManager(new GridLayoutManager(this, 2));
         rv.setAdapter(adapter);
 
-        // ✅ FIXED: handle both default and DB pizzas
         adapter.setOnBuyClickListener(position -> {
             Pizza selectedPizza = adapter.getItem(position);
             Intent it = new Intent(MenuActivity.this, PizzaDetailsActivity.class);
 
             if (selectedPizza.getDbImage() != null && selectedPizza.getDbImage().length > 0) {
-                // Database pizza -> pass ID
                 it.putExtra("pizza_id", selectedPizza.getId());
             } else {
-                // Default drawable pizza -> pass Parcelable
                 it.putExtra("selectedPizza", selectedPizza);
             }
-
             startActivity(it);
         });
 
+        // Search filter
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { adapter.filter(s.toString()); }
@@ -120,7 +133,6 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
                             int resId = getDefaultPizzaResId(name);
                             pizzas.add(new Pizza(id, name, price, desc, resId));
                         }
-
                     } while (cursor.moveToNext());
                 }
             } finally {
@@ -164,5 +176,7 @@ public class MenuActivity extends AppCompatActivity implements CartUpdateListene
     }
 
     @Override
-    public void onCartUpdated() { updateCartBadge(); }
+    public void onCartUpdated() {
+        updateCartBadge();
+    }
 }

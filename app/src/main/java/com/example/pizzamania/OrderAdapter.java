@@ -35,17 +35,30 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
         if (!cursor.moveToPosition(position)) return;
 
-        long orderId = cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_ID));
+        // Order details
+        long orderId = cursor.getLong(cursor.getColumnIndexOrThrow("order_id"));
         String branch = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_BRANCH));
         double total = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_TOTAL));
         String time = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_TIME));
         String status = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.ORDER_STATUS));
 
+        // Customer details from JOIN
+        String name = cursor.getString(cursor.getColumnIndexOrThrow("customer_name"));
+        String address = cursor.getString(cursor.getColumnIndexOrThrow("customer_address"));
+        String phone = cursor.getString(cursor.getColumnIndexOrThrow("customer_phone"));
+
+
+
+        // Set text to TextViews
         holder.tvOrderId.setText("Order #" + orderId);
         holder.tvBranch.setText("Branch: " + branch);
         holder.tvTotal.setText(String.format("Rs. %.2f", total));
         holder.tvStatus.setText("Status: " + status);
         holder.tvTime.setText("Time: " + time);
+
+        holder.tvName.setText("Name: " + name);
+        holder.tvAddress.setText("Address: " + address);
+        holder.tvPhone.setText("Phone: " + phone);
 
         holder.itemView.setOnClickListener(v -> listener.onOrderClick(orderId));
     }
@@ -57,6 +70,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
         TextView tvOrderId, tvBranch, tvTotal, tvStatus, tvTime;
+        TextView tvName, tvAddress, tvPhone;
 
         public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -65,6 +79,11 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             tvTotal = itemView.findViewById(R.id.tvTotal);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvTime = itemView.findViewById(R.id.tvTime);
+
+            // Match your XML IDs
+            tvName = itemView.findViewById(R.id.tvCustomerName);
+            tvAddress = itemView.findViewById(R.id.tvCustomerAddress);
+            tvPhone = itemView.findViewById(R.id.tvCustomerPhone);
         }
     }
 }

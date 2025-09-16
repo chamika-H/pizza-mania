@@ -287,12 +287,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.rawQuery("SELECT * FROM " + TABLE_ORDERS + " ORDER BY " + ORDER_ID + " DESC", null);
     }
 
+
+
+
     public Cursor getOrdersByUser(long userId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_ORDERS +
-                        " WHERE " + ORDER_USER_ID + "=? ORDER BY " + ORDER_ID + " DESC",
-                new String[]{String.valueOf(userId)});
+
+        // Join users table to get customer details and order by most recent first
+        String query = "SELECT o.order_id, o.branch, o.total, o.time, o.status, o.user_id, " +
+                "u.username AS customer_name, u.address AS customer_address, u.phone AS customer_phone " +
+                "FROM orders o " +
+                "JOIN users u ON o.user_id = u.id " +
+                "WHERE o.user_id = ? " +
+                "ORDER BY o.time DESC"; // 🔹 Recent orders first
+
+        return db.rawQuery(query, new String[]{String.valueOf(userId)});
     }
+
+
 
     public Cursor getOrder(long orderId) {
         SQLiteDatabase db = this.getReadableDatabase();
