@@ -10,7 +10,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ---------- DB INFO ----------
     public static final String DB_NAME = "PizzaMania.db";
-    private static final int DB_VERSION = 7; // bumped version since we added pizzas + admin
+    private static final int DB_VERSION = 8; // bumped version since we added pizzas + admin
 
     // ---------- Users ----------
     public static final String TABLE_USERS = "users";
