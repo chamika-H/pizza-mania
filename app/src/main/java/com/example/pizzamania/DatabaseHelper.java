@@ -6,6 +6,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ---------- DB INFO ----------
@@ -176,6 +179,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return userId;
     }
 
+
+    public Cursor getOrdersFiltered(String branch, String date) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT o.order_id, o.branch, o.total, o.time, o.status, o.user_id, " +
+                "u.username AS customer_name, u.address AS customer_address, u.phone AS customer_phone " +
+                "FROM orders o JOIN users u ON o.user_id = u.id WHERE o.branch = ?";
+
+        List<String> args = new ArrayList<>();
+        args.add(branch);
+
+        if (!date.isEmpty()) {
+            query += " AND date(o.time) = ?";
+            args.add(date);
+        }
+
+        return db.rawQuery(query, args.toArray(new String[0]));
+    }
+
     // ✅ Get full user by ID (for ViewProfile)
     public User getUserById(long userId) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -303,6 +324,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return db.rawQuery(query, new String[]{String.valueOf(userId)});
     }
+
+
+    public Cursor getOrdersWithUserDetails() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT o.order_id, o.branch, o.total, o.time, o.status, o.user_id, " +
+                "u.username AS customer_name, u.address AS customer_address, u.phone AS customer_phone " +
+                "FROM orders o " +
+                "JOIN users u ON o.user_id = u.id " +
+                "ORDER BY o.order_id DESC";  // 👈 newest first
+        return db.rawQuery(query, null);
+    }
+
 
 
 
