@@ -194,8 +194,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             args.add(date);
         }
 
+        // Order by time descending (latest first)
+        query += " ORDER BY o.time DESC";
+
         return db.rawQuery(query, args.toArray(new String[0]));
     }
+
 
     // ✅ Get full user by ID (for ViewProfile)
     public User getUserById(long userId) {
